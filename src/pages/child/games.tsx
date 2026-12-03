@@ -4,6 +4,36 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 const PRAISES = ['Aferin!', 'Harikasın!', 'Çok güzel!', 'Bravo!', 'Süpersin!'];
 export const randomPraise = () => PRAISES[Math.floor(Math.random() * PRAISES.length)];
 
+/* Yumuşak ses efektleri (Web Audio; dosya yok). Düşük ses, kısa, sinüs dalgası. */
+let sfxOn = true;
+export const setSfx = (on: boolean) => { sfxOn = on; };
+let actx: AudioContext | null = null;
+function tones(notes: number[], step: number, len: number, vol: number, delay = 0) {
+  if (!sfxOn) return;
+  try {
+    actx = actx ?? new AudioContext();
+    if (actx.state === 'suspended') void actx.resume();
+    const t0 = actx.currentTime + delay;
+    notes.forEach((f, i) => {
+      const o = actx!.createOscillator();
+      const g = actx!.createGain();
+      o.type = 'sine';
+      o.frequency.value = f;
+      const s = t0 + i * step;
+      g.gain.setValueAtTime(0.0001, s);
+      g.gain.exponentialRampToValueAtTime(vol, s + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, s + len);
+      o.connect(g).connect(actx!.destination);
+      o.start(s);
+      o.stop(s + len + 0.05);
+    });
+  } catch { /* ses desteklenmiyor */ }
+}
+/** Doğru cevap: iki notalı yumuşak "ding-dong" (Do → Mi) */
+export const playCorrect = () => tones([523.25, 659.25], 0.12, 0.35, 0.1);
+/** Etkinlik bitti: dört notalı kısa, sakin bir arpej */
+export const playComplete = (delay = 0.35) => tones([523.25, 659.25, 783.99, 1046.5], 0.13, 0.5, 0.08, delay);
+
 export function speak(text: string) {
   try {
     if (!('speechSynthesis' in window)) return;
@@ -27,6 +57,8 @@ function Instruction({ text, voice }: { text: string; voice: boolean }) {
 }
 
 function Done({ text, onAgain, onBack, backLabel = 'Başka etkinlik' }: { text: string; onAgain: () => void; onBack: () => void; backLabel?: string }) {
+  const played = useRef(false);
+  useEffect(() => { if (!played.current) { played.current = true; playComplete(); } }, []);
   return (
     <div className="stack center">
       <div style={{ fontSize: '4rem' }} aria-hidden>🌟</div>
@@ -94,6 +126,7 @@ export function ShapeFind({ voice, onBack, level = 'orta' }: GameProps) {
   const pick = (o: Opt, i: number) => {
     if (lock) return;
     if (o === round.target) {
+      playCorrect();
       const p = randomPraise();
       setMsg(p);
       if (voice) speak(p);
@@ -166,6 +199,7 @@ export function Matching({ voice, onBack, level = 'orta' }: GameProps) {
     if (opened.length === 1) {
       const a = opened[0];
       if (a.e === c.e) {
+        playCorrect();
         const p = randomPraise();
         setMsg(p);
         if (voice) speak(p);
@@ -227,6 +261,7 @@ export function Maze({ voice, onBack, level = 'orta' }: GameProps) {
   const dragging = useRef(false);
   const grid = useRef<HTMLDivElement>(null);
   const won = MAZE[pos[0]][pos[1]] === 'E';
+  useEffect(() => { if (won) playComplete(0); }, [won]);
 
   const tryMove = useCallback((r: number, c: number) => {
     setPos((p) => {
@@ -355,7 +390,7 @@ export function Coloring({ voice, onBack }: GameProps) {
       </svg>
       <p className="kid-praise" aria-live="polite">{msg}</p>
       <div className="row" style={{ justifyContent: 'center' }}>
-        <button className="btn big" disabled={filled < 2} onClick={() => { const p = 'Ne güzel renkler! ' + randomPraise(); setMsg(p); if (voice) speak(p); }}>Bitti!</button>
+        <button className="btn big" disabled={filled < 2} onClick={() => { playComplete(0); const p = 'Ne güzel renkler! ' + randomPraise(); setMsg(p); if (voice) speak(p); }}>Bitti!</button>
         <button className="btn secondary big" onClick={() => { setFills({}); setMsg(''); }}>Temizle</button>
         <button className="btn ghost big" onClick={onBack}>Başka etkinlik</button>
       </div>
@@ -398,6 +433,7 @@ export function SpotDiff({ voice, onBack }: GameProps) {
   const [msg, setMsg] = useState('');
   const hit = (id: string) => {
     if (found.includes(id)) return;
+    playCorrect();
     const p = randomPraise();
     setMsg(p);
     if (voice) speak(p);
