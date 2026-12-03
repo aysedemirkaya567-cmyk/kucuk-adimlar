@@ -6,12 +6,14 @@ import { TeacherPage } from './pages/teacher/TeacherPage';
 import { ParentPage } from './pages/parent/ParentPage';
 import { ChildMode } from './pages/child/ChildMode';
 import { AboutAdhd, Home, Resources, Roadmap, TeacherGuide } from './pages/InfoPages';
+import { ParentGuide } from './pages/ParentGuide';
 import { TEXT } from './data/content';
 
 const NAV = [
   ['', 'Ana sayfa'],
   ['dehb-nedir', 'DEHB nedir?'],
   ['ogretmen-rehberi', 'Öğretmen rehberi'],
+  ['veli-rehberi', 'Veli rehberi'],
   ['kaynaklar', 'Kaynaklar'],
   ['yol-haritasi', 'Yol haritası'],
 ] as const;
@@ -78,6 +80,7 @@ export default function App() {
     case 'veli': page = <ParentPage tab={tab} />; break;
     case 'dehb-nedir': page = <AboutAdhd />; break;
     case 'ogretmen-rehberi': page = <TeacherGuide />; break;
+    case 'veli-rehberi': page = <ParentGuide />; break;
     case 'kaynaklar': page = <Resources />; break;
     case 'yol-haritasi': page = <Roadmap />; break;
     default: page = <Home onChildMode={openChildMode} />;

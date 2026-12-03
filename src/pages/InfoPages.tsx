@@ -77,9 +77,10 @@ export function Home({ onChildMode }: { onChildMode: () => void }) {
         </div>
       </section>
 
-      <section className="grid grid-3" aria-label="Bilgi sayfaları">
+      <section className="grid grid-4" aria-label="Bilgi sayfaları">
         <a className="card role-card" href="#/dehb-nedir"><h3 style={{ margin: 0 }}>📖 DEHB nedir?</h3><p className="muted" style={{ margin: 0 }}>Aileler için sade bilgi, sık yanılgılar.</p></a>
         <a className="card role-card" href="#/ogretmen-rehberi"><h3 style={{ margin: 0 }}>🍎 Öğretmen rehberi</h3><p className="muted" style={{ margin: 0 }}>Sınıf düzeni ve günlük stratejiler.</p></a>
+        <a className="card role-card" href="#/veli-rehberi"><h3 style={{ margin: 0 }}>🏡 Veli rehberi</h3><p className="muted" style={{ margin: 0 }}>Evde tutum önerileri ve ekransız etkinlikler.</p></a>
         <a className="card role-card" href="#/kaynaklar"><h3 style={{ margin: 0 }}>🧭 Kaynaklar ve yönlendirme</h3><p className="muted" style={{ margin: 0 }}>Kime, nasıl başvurulur?</p></a>
       </section>
     </div>
@@ -134,7 +135,7 @@ export function AboutAdhd() {
           <li>Ekran süresini sınırlayın; hareketli oyunlara ve açık havaya zaman ayırın.</li>
           <li>Düzenli uyku ve beslenmeye dikkat edin.</li>
         </ul>
-        <div className="row"><a className="btn" href="#/veli/ipuclari">Olumlu iletişim kartları</a><a className="btn secondary" href="#/kaynaklar">Nereye başvurabilirim?</a></div>
+        <div className="row"><a className="btn" href="#/veli-rehberi">Veli rehberi ve evde etkinlikler</a><a className="btn secondary" href="#/veli/ipuclari">Olumlu iletişim kartları</a><a className="btn secondary" href="#/kaynaklar">Nereye başvurabilirim?</a></div>
       </div>
       <DsmNotice />
     </div>

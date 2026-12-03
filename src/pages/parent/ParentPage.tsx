@@ -366,6 +366,9 @@ function Routines() {
 function Tips() {
   return (
     <div className="stack">
+      <Notice kind="calm">
+        <p>Tutum önerileri, zor anlar için adımlar ve evde yapabileceğiniz 15 etkinlik için <a href="#/veli-rehberi"><strong>Veli rehberi</strong></a> sayfasına göz atın.</p>
+      </Notice>
       <div className="grid grid-2">
         {COMMUNICATION_TIPS.map((t) => (
           <article key={t.title} className="card tip">
