@@ -114,7 +114,7 @@ export function ChildMode() {
                 <button className="chip" aria-pressed={level === 'orta'} onClick={() => setLevel('orta')}>🌿 Orta</button>
               </div>
               <span className="small muted">
-                Kolay: şekil bulmada yalnızca şekil sorulur (4 seçenek), eşleştirmede 2 çift, labirent daha kısa. 4 yaş için kolay önerilir.
+                Kolay: şekil bulmada yalnızca şekil sorulur (4 seçenek), eşleştirmede 2 çift, labirent daha kısa, fark bulmada 2 fark (ortada 3). 4 yaş için kolay önerilir.
               </span>
             </div>
             <label className="check"><input type="checkbox" checked={voice} onChange={(e) => setVoice(e.target.checked)} /> Yönergeleri sesli oku (Türkçe ses)</label>

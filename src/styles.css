@@ -390,3 +390,7 @@ textarea { min-height: 96px; resize: vertical; }
 @media (max-width: 760px) { .hard-steps { grid-template-columns: 1fr; } }
 .act-time { flex: none; font-size: 0.8rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); white-space: nowrap; }
 .act-tag { font-size: 0.78rem; padding: 2px 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); }
+
+/* Fark bul: iki resim yan yana (dar ekranda alt alta) */
+.diff-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 400px)); gap: 16px; justify-content: center; width: 100%; }
+@media (max-width: 560px) { .diff-pair { grid-template-columns: minmax(0, 400px); } }

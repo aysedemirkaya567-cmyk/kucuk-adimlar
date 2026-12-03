@@ -399,62 +399,80 @@ export function Coloring({ voice, onBack }: GameProps) {
 }
 
 /* ---------------- 5) Fark bulma ---------------- */
-function Scene({ variant, found, onHit, onMiss }: { variant: 'a' | 'b'; found: string[]; onHit?: (id: string) => void; onMiss?: () => void }) {
+/* Farklar büyük ve bariz: çatının rengi, hayvan, ağaçtaki elmalar */
+type DiffId = 'cati' | 'hayvan' | 'elma';
+const DIFFS: Record<Level, DiffId[]> = { kolay: ['cati', 'hayvan'], orta: ['cati', 'hayvan', 'elma'] };
+const DIFF_ZONE: Record<DiffId, { cx: number; cy: number; r: number; hint: string }> = {
+  cati: { cx: 52, cy: 58, r: 28, hint: 'İpucu: evin çatısına bak.' },
+  hayvan: { cx: 106, cy: 128, r: 20, hint: 'İpucu: çimenlerdeki hayvana bak.' },
+  elma: { cx: 150, cy: 66, r: 28, hint: 'İpucu: ağaca bak.' },
+};
+
+function Scene({ variant, diffs, found, onHit, onMiss }: { variant: 'a' | 'b'; diffs: DiffId[]; found: DiffId[]; onHit?: (id: DiffId) => void; onMiss?: () => void }) {
   const b = variant === 'b';
+  const has = (d: DiffId) => b && diffs.includes(d);
   return (
-    <svg viewBox="0 0 200 160" style={{ width: 'min(300px, 44vw)', background: '#eef3f7', borderRadius: 16, cursor: b ? 'pointer' : 'default' }}
-      role="img" aria-label={b ? 'İkinci resim — farkı burada bul' : 'Birinci resim'} onClick={b ? onMiss : undefined}>
-      <rect y="120" width="200" height="40" fill="#cfe0c9" />
-      <circle cx="165" cy="30" r="16" fill="#f1d27a" />
-      {!b && (
-        <g><ellipse cx="55" cy="35" rx="22" ry="11" fill="#fff" /><ellipse cx="72" cy="30" rx="16" ry="10" fill="#fff" /></g>
+    <svg viewBox="0 0 200 160" style={{ width: '100%', display: 'block', background: '#e4eef6', borderRadius: 16, cursor: b ? 'pointer' : 'default', border: '3px solid #fff', boxShadow: '0 2px 0 #ddd6c6' }}
+      role="img" aria-label={b ? 'İkinci resim — farkları burada bul' : 'Birinci resim'} onClick={b ? onMiss : undefined}>
+      <rect y="118" width="200" height="42" fill="#bcd6b3" />
+      <circle cx="176" cy="24" r="14" fill="#f1d27a" />
+      {/* Ev */}
+      <rect x="22" y="70" width="60" height="50" rx="2" fill="#f6ead2" stroke="#c9b48e" strokeWidth="1.5" />
+      <polygon points="14,74 52,38 90,74" fill={has('cati') ? '#4f7fc9' : '#d0605e'} />
+      <rect x="45" y="94" width="15" height="26" rx="2" fill="#8a6a4a" />
+      <rect x="28" y="80" width="12" height="11" fill="#cfe3f2" stroke="#c9b48e" />
+      {/* Ağaç */}
+      <rect x="145" y="78" width="10" height="42" fill="#8a6a4a" />
+      <circle cx="150" cy="64" r="25" fill="#7a9e7e" />
+      {has('elma') && (
+        <g fill="#d0605e">
+          <circle cx="139" cy="58" r="6" /><circle cx="160" cy="55" r="6" /><circle cx="151" cy="74" r="6" />
+        </g>
       )}
-      <rect x="95" y="80" width="10" height="45" fill="#8a6a4a" />
-      <circle cx="100" cy="70" r="26" fill="#7a9e7e" />
-      <line x1="40" y1="125" x2="40" y2="100" stroke="#5e8a66" strokeWidth="3" />
-      <circle cx="40" cy="96" r="9" fill={b ? '#5b84c9' : '#d0605e'} />
-      <circle cx="40" cy="96" r="3" fill="#f1d27a" />
-      <text x="150" y="140" fontSize="22" aria-hidden>🐌</text>
-      {b && (
-        <>
-          <circle cx="62" cy="33" r="26" fill="transparent" onClick={(e) => { e.stopPropagation(); onHit?.('bulut'); }} />
-          <circle cx="40" cy="98" r="18" fill="transparent" onClick={(e) => { e.stopPropagation(); onHit?.('cicek'); }} />
-        </>
-      )}
-      {found.includes('bulut') && <circle cx="62" cy="33" r="26" fill="none" stroke="#c4895c" strokeWidth="4" />}
-      {found.includes('cicek') && <circle cx="40" cy="98" r="18" fill="none" stroke="#c4895c" strokeWidth="4" />}
+      {/* Hayvan */}
+      <text x="106" y="138" fontSize="30" textAnchor="middle" dominantBaseline="middle" aria-hidden>{has('hayvan') ? '🐱' : '🐶'}</text>
+      {b && diffs.map((d) => (
+        <circle key={d} cx={DIFF_ZONE[d].cx} cy={DIFF_ZONE[d].cy} r={DIFF_ZONE[d].r} fill="transparent"
+          onClick={(e) => { e.stopPropagation(); onHit?.(d); }} />
+      ))}
+      {found.map((d) => <circle key={d} cx={DIFF_ZONE[d].cx} cy={DIFF_ZONE[d].cy} r={DIFF_ZONE[d].r} fill="none" stroke="#c4895c" strokeWidth="4" pointerEvents="none" />)}
     </svg>
   );
 }
 
-export function SpotDiff({ voice, onBack }: GameProps) {
-  const [found, setFound] = useState<string[]>([]);
+export function SpotDiff({ voice, onBack, level = 'orta' }: GameProps) {
+  const diffs = DIFFS[level];
+  const [found, setFound] = useState<DiffId[]>([]);
   const [misses, setMisses] = useState(0);
   const [msg, setMsg] = useState('');
-  const hit = (id: string) => {
+  const hit = (id: DiffId) => {
     if (found.includes(id)) return;
     playCorrect();
     const p = randomPraise();
     setMsg(p);
     if (voice) speak(p);
+    setMisses(0);
     setFound((f) => [...f, id]);
   };
   const miss = () => {
     const m = misses + 1;
     setMisses(m);
-    setMsg(m >= 3 ? (found.includes('bulut') ? 'İpucu: çiçeğe bak.' : 'İpucu: gökyüzüne bak.') : 'Bir daha bak!');
+    const next = diffs.find((d) => !found.includes(d));
+    const t = m >= 2 && next ? DIFF_ZONE[next].hint : 'Bir daha bak!';
+    setMsg(t);
+    if (voice && m >= 2) speak(t);
   };
-  if (found.length === 2) return <Done text="İki farkı da buldun!" onAgain={() => { setFound([]); setMisses(0); setMsg(''); }} onBack={onBack} />;
+  if (found.length === diffs.length) return <Done text={diffs.length === 2 ? 'İki farkı da buldun!' : 'Üç farkı da buldun!'} onAgain={() => { setFound([]); setMisses(0); setMsg(''); }} onBack={onBack} />;
   return (
     <div className="stack center">
-      <Instruction text="İki resim arasında 2 fark var. İkinci resimde farka dokun." voice={voice} />
-      <div className="row" style={{ justifyContent: 'center', gap: 16 }}>
-        <Scene variant="a" found={found} />
-        <Scene variant="b" found={found} onHit={hit} onMiss={miss} />
+      <Instruction text={`İki resim arasında ${diffs.length} fark var. İkinci resimde farka dokun.`} voice={voice} />
+      <div className="diff-pair">
+        <Scene variant="a" diffs={diffs} found={found} />
+        <Scene variant="b" diffs={diffs} found={found} onHit={hit} onMiss={miss} />
       </div>
       <p className="kid-praise" aria-live="polite">{msg}</p>
       <div className="row" style={{ justifyContent: 'center', gap: 6 }}>
-        {[0, 1].map((i) => <span key={i} style={{ fontSize: '1.6rem', opacity: i < found.length ? 1 : 0.25 }} aria-hidden>🔍</span>)}
+        {diffs.map((d, i) => <span key={d} style={{ fontSize: '1.6rem', opacity: i < found.length ? 1 : 0.25 }} aria-hidden>🔍</span>)}
       </div>
     </div>
   );
