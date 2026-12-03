@@ -144,11 +144,20 @@ const deal = (level: Level = 'orta') => {
 export function Matching({ voice, onBack, level = 'orta' }: GameProps) {
   const [cards, setCards] = useState(() => deal(level));
   const [msg, setMsg] = useState('');
+  // Önce tüm resimler açık gösterilir; çocuk hazır olunca kartlar kapanır.
+  const [preview, setPreview] = useState(true);
+  const [peek, setPeek] = useState(false);
   const busy = useRef(false);
   const done = cards.every((c) => c.matched);
 
-  const flip = (id: number) => {
+  const showAgain = () => {
     if (busy.current) return;
+    setPeek(true);
+    setTimeout(() => setPeek(false), 2500);
+  };
+
+  const flip = (id: number) => {
+    if (busy.current || preview || peek) return;
     const c = cards.find((x) => x.id === id)!;
     if (c.open || c.matched) return;
     const opened = cards.filter((x) => x.open && !x.matched);
@@ -173,19 +182,29 @@ export function Matching({ voice, onBack, level = 'orta' }: GameProps) {
     }
   };
 
-  if (done) return <Done text="Hepsini eşleştirdin!" onAgain={() => { setCards(deal(level)); setMsg(''); }} onBack={onBack} />;
+  if (done) return <Done text="Hepsini eşleştirdin!" onAgain={() => { setCards(deal(level)); setMsg(''); setPreview(true); }} onBack={onBack} />;
+  const show = preview || peek;
   return (
     <div className="stack center">
-      <Instruction text="Aynı resimleri bul." voice={voice} />
+      {preview
+        ? <Instruction key="onizleme" text="Resimlere iyi bak. Hazır olunca düğmeye bas." voice={voice} />
+        : <Instruction key="oyun" text="Aynı resimleri bul." voice={voice} />}
       <div className="memory" style={level === 'kolay' ? { gridTemplateColumns: 'repeat(2, 120px)' } : undefined}>
         {cards.map((c) => (
-          <button key={c.id} className={`kid-btn ${c.open || c.matched ? '' : 'back'} ${c.matched ? 'matched' : ''}`} onClick={() => flip(c.id)}
-            aria-label={c.open || c.matched ? c.e : 'Kapalı kart'}>
-            {c.open || c.matched ? c.e : ''}
+          <button key={c.id} className={`kid-btn ${c.open || c.matched || show ? '' : 'back'} ${c.matched ? 'matched' : ''}`} onClick={() => flip(c.id)}
+            aria-label={c.open || c.matched || show ? c.e : 'Kapalı kart'}>
+            {c.open || c.matched || show ? c.e : ''}
           </button>
         ))}
       </div>
-      <p className="kid-praise" aria-live="polite">{msg}</p>
+      {preview ? (
+        <button className="btn big" onClick={() => setPreview(false)}>🙈 Hazırım, kartları kapat</button>
+      ) : (
+        <>
+          <p className="kid-praise" aria-live="polite">{msg}</p>
+          <button className="kid-btn" style={{ padding: '10px 18px', fontWeight: 700 }} onClick={showAgain} disabled={peek}>👀 Bir daha göster</button>
+        </>
+      )}
     </div>
   );
 }
