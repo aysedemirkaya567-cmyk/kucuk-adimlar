@@ -32,7 +32,7 @@ export function ChildMode() {
   const startedAt = useRef(0);
 
   const child = state.children.find((c) => c.id === childId)!;
-  const returnTo = sessionStorage.getItem('ka-return') || '/ogretmen';
+  const returnTo = (() => { try { return sessionStorage.getItem('ka-return') || '/ogretmen'; } catch { return '/ogretmen'; } })();
 
   useEffect(() => {
     if (phase !== 'menu' && phase !== 'play') return;

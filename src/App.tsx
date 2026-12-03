@@ -63,7 +63,7 @@ export default function App() {
   useEffect(() => setMenuOpen(false), [section]);
 
   const openChildMode = () => {
-    sessionStorage.setItem('ka-return', section === 'veli' ? '/veli' : section === 'ogretmen' ? '/ogretmen' : `/${section ?? ''}`);
+    try { sessionStorage.setItem('ka-return', section === 'veli' ? '/veli' : section === 'ogretmen' ? '/ogretmen' : `/${section ?? ''}`); } catch { /* depolama yok */ }
     go('/cocuk');
   };
 
