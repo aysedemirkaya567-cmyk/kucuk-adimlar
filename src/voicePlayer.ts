@@ -88,47 +88,61 @@ export function useVoices() {
   }, []);
 }
 
-/* ---- Web Audio ile kesintisiz çalma ----
- * Parçalar önceden çözülür, baştaki/sondaki sessizlik kırpılır ve art arda zamanlanır.
- * Böylece "Mavi" + "kareyi bul." araya boşluk girmeden tek cümle gibi çalar. */
-let actx: AudioContext | null = null;
-let active: AudioBufferSourceNode[] = [];
-type Clip = { buf: AudioBuffer; off: number; dur: number };
-const clipCache = new Map<string, Promise<Clip | null>>();
+/* ---- Çalma ----
+ * Tek, ortak bir <audio> oynatıcısı kullanılır. iPhone Safari'de en güvenilir yol budur:
+ * ilk dokunuşta bir kez "açılır", sonra yönergeleri kendiliğinden çalabilir ve sessiz anahtarından etkilenmez.
+ * Birden çok parça (ör. "Mavi" + "kareyi bul.") önceden tek bir ses dosyasında boşluksuz birleştirilir. */
+let player: HTMLAudioElement | null = null;
+let unlocked = false;
+const getPlayer = () => {
+  if (!player) { player = new Audio(); player.preload = 'auto'; }
+  return player;
+};
 
-/** Ortak ses motoru (ses efektleri de bunu kullanır). */
+/** Ses efektleri için ortak ses motoru. Kod çözme için de kullanılır. */
+let actx: AudioContext | null = null;
 export function ctx() {
   try {
-    if (!actx) {
-      // iPhone: sessiz anahtarı açıkken de çalsın (medya oynatımı gibi davran)
-      try { (navigator as unknown as { audioSession?: { type: string } }).audioSession!.type = 'playback'; } catch { /* desteklenmiyor */ }
-      actx = new AudioContext();
-    }
+    actx ??= new AudioContext();
     if (actx.state !== 'running') void actx.resume().catch(() => { /* */ });
     return actx;
   } catch { return null; }
 }
 
-/* Telefonlar sesi ancak bir dokunuşla açar: ilk dokunuşta ses motorunu uyandır. */
-if (typeof window !== 'undefined') {
-  const unlock = () => {
-    const c = ctx();
-    if (!c) return;
-    try {
-      const b = c.createBuffer(1, 1, 22050);
-      const s = c.createBufferSource();
-      s.buffer = b; s.connect(c.destination); s.start(0);
-    } catch { /* */ }
-    if (c.state === 'running') {
-      window.removeEventListener('pointerdown', unlock, true);
-      window.removeEventListener('touchend', unlock, true);
-      window.removeEventListener('keydown', unlock, true);
-    }
-  };
-  window.addEventListener('pointerdown', unlock, true);
-  window.addEventListener('touchend', unlock, true);
-  window.addEventListener('keydown', unlock, true);
+function wavUrl(samples: Float32Array, rate: number) {
+  const n = samples.length;
+  const b = new ArrayBuffer(44 + n * 2);
+  const v = new DataView(b);
+  const w = (o: number, str: string) => { for (let i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  w(36, 'data'); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, samples[i])) * 0x7fff, true);
+  return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
 }
+
+/* Telefonlar sesi ancak bir dokunuşla açar: ilk dokunuşta oynatıcıyı sessizce bir kez çalıştır. */
+if (typeof window !== 'undefined') {
+  const events = ['touchend', 'click', 'keydown'] as const;
+  const unlock = () => {
+    ctx();
+    if (unlocked) return;
+    const p = getPlayer();
+    if (!p.src || p.paused) {
+      p.src = wavUrl(new Float32Array(2205), 22050);
+      void p.play().then(() => {
+        unlocked = true;
+        events.forEach((e) => window.removeEventListener(e, unlock, true));
+      }).catch(() => { /* bir sonraki dokunuşta yeniden dene */ });
+    } else unlocked = true;
+  };
+  events.forEach((e) => window.addEventListener(e, unlock, true));
+}
+
+type Clip = { buf: AudioBuffer; off: number; dur: number };
+const clipCache = new Map<string, Promise<Clip | null>>();
+const joinCache = new Map<string, string>();
 
 /** Sesin gerçekten başladığı ve bittiği yeri bulur (10 ms'lik pencerelerle). */
 function trimRange(buf: AudioBuffer): { off: number; dur: number } {
@@ -137,9 +151,9 @@ function trimRange(buf: AudioBuffer): { off: number; dur: number } {
   let peak = 0;
   for (let i = 0; i < d.length; i++) peak = Math.max(peak, Math.abs(d[i]));
   const th = Math.max(0.01, peak * 0.06);
-  const loud = (w: number) => {
+  const loud = (wi: number) => {
     let m = 0;
-    for (let i = w * win, e = Math.min(d.length, i + win); i < e; i++) m = Math.max(m, Math.abs(d[i]));
+    for (let i = wi * win, e = Math.min(d.length, i + win); i < e; i++) m = Math.max(m, Math.abs(d[i]));
     return m >= th;
   };
   const n = Math.ceil(d.length / win);
@@ -159,7 +173,7 @@ function loadClip(src: string): Promise<Clip | null> {
       const c = ctx();
       if (!c) return null;
       const data = await (await fetch(src)).arrayBuffer();
-      const buf = await c.decodeAudioData(data);
+      const buf = await new Promise<AudioBuffer>((res, rej) => { void c.decodeAudioData(data, res, rej)?.catch?.(rej); });
       return { buf, ...trimRange(buf) };
     })().catch(() => null);
     clipCache.set(src, p);
@@ -167,20 +181,51 @@ function loadClip(src: string): Promise<Clip | null> {
   return p;
 }
 
-/** Çocuk Modu açılınca tüm sesleri önceden hazırlar; ilk çalmada gecikme olmaz. */
+/** Parçaları tek ses dosyasında birleştirir: renk + şekil boşluksuz, ayrı cümleler arasında kısa nefes payı. */
+function joinClips(ids: string[], clips: Clip[]) {
+  const rate = clips[0].buf.sampleRate;
+  const parts: Float32Array[] = [];
+  clips.forEach((c, i) => {
+    const d = c.buf.getChannelData(0);
+    const r = c.buf.sampleRate;
+    const from = Math.floor(c.off * r), len = Math.floor(c.dur * r);
+    const seg = new Float32Array(Math.round((len * rate) / r));
+    for (let j = 0; j < seg.length; j++) seg[j] = d[Math.min(d.length - 1, from + Math.floor((j * r) / rate))] ?? 0;
+    const fi = Math.round(rate * 0.008), fo = Math.round(rate * 0.015);
+    for (let j = 0; j < fi && j < seg.length; j++) seg[j] *= j / fi;
+    for (let j = 0; j < fo && j < seg.length; j++) seg[seg.length - 1 - j] *= j / fo;
+    parts.push(seg);
+    if (i < clips.length - 1 && !ids[i].startsWith('renk-')) parts.push(new Float32Array(Math.round(rate * 0.25)));
+  });
+  const all = new Float32Array(parts.reduce((n, p) => n + p.length, 0));
+  let o = 0;
+  for (const p of parts) { all.set(p, o); o += p.length; }
+  return wavUrl(all, rate);
+}
+
+/** Çocuk Modu açılınca birleştirmede kullanılan sesleri önceden hazırlar. */
 export function preloadVoices() {
   for (const l of VOICE_LINES) {
+    if (!l.id.startsWith('renk-') && !l.id.startsWith('sekil-') && !l.id.startsWith('ovgu-') && l.id !== 'labirent-bitti' && l.id !== 'boya-bitti') continue;
     const s = srcOf(l.id);
     if (s) void loadClip(s);
   }
 }
 
+function playSrc(src: string, my: number, onEnd?: () => void) {
+  if (my !== seq) return;
+  const p = getPlayer();
+  p.onended = onEnd ?? null;
+  p.src = src;
+  current = p;
+  void p.play().catch(() => { /* oynatılamadı */ });
+}
+
 export function stopVoice() {
   seq++;
   try { current?.pause(); } catch { /* */ }
+  if (current) current.onended = null;
   current = null;
-  for (const n of active) { try { n.stop(); } catch { /* */ } }
-  active = [];
   try { window.speechSynthesis?.cancel(); } catch { /* */ }
 }
 
@@ -202,46 +247,24 @@ export function say(ids: string | string[], opts: { delay?: number; text?: strin
   stopVoice();
   const my = seq;
   const srcs = list.map(srcOf);
-  const fallbackChain = () => {
-    let i = 0;
-    const next = () => {
-      if (my !== seq || i >= srcs.length) return;
-      const a = new Audio(srcs[i++]!);
-      current = a;
-      a.onended = next;
-      void a.play().catch(() => { /* oynatılamadı */ });
-    };
-    next();
-  };
+  const chain = (i: number) => { if (i < srcs.length) playSrc(srcs[i]!, my, () => chain(i + 1)); };
   const run = async () => {
     if (my !== seq) return;
     if (!srcs.every(Boolean)) {
       if (ttsFallback) tts(opts.text ?? list.map(lineText).join(' '));
       return;
     }
-    const c = ctx();
-    const clips = c ? await Promise.all(srcs.map((s) => loadClip(s!))) : [];
-    if (my !== seq) return;
-    // Ses motoru çalışmıyorsa (telefon henüz izin vermediyse) klasik yöntemle çal
-    if (!c || c.state !== 'running' || clips.some((x) => !x)) { fallbackChain(); return; }
-    let t = c.currentTime + 0.03;
-    clips.forEach((clip, i) => {
-      const { buf, off, dur } = clip!;
-      const src = c.createBufferSource();
-      const g = c.createGain();
-      src.buffer = buf;
-      // kısa yumuşak giriş/çıkış: kırpılan yerde "tık" sesi olmasın
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(1, t + 0.008);
-      g.gain.setValueAtTime(1, t + dur - 0.02);
-      g.gain.linearRampToValueAtTime(0, t + dur);
-      src.connect(g).connect(c.destination);
-      src.start(t, off, dur);
-      active.push(src);
-      // Renk + şekil tek cümledir: araya boşluk koyma. Ayrı cümleler arasında kısa, doğal bir nefes payı.
-      const joined = list[i].startsWith('renk-');
-      t += dur + (joined ? -0.02 : 0.25);
-    });
+    if (srcs.length === 1) { playSrc(srcs[0]!, my); return; }
+    const key = srcs.join('|');
+    let url = joinCache.get(key);
+    if (!url) {
+      const clips = await Promise.all(srcs.map((x) => loadClip(x!)));
+      if (my !== seq) return;
+      if (clips.some((x) => !x)) { chain(0); return; }
+      url = joinClips(list, clips as Clip[]);
+      joinCache.set(key, url);
+    }
+    playSrc(url, my);
   };
   if (opts.delay) setTimeout(() => void run(), opts.delay);
   else void run();
@@ -252,9 +275,7 @@ export function playId(id: string) {
   const s = srcOf(id);
   if (!s) return;
   stopVoice();
-  const a = new Audio(s);
-  current = a;
-  void a.play().catch(() => { /* */ });
+  playSrc(s, seq);
 }
 
 export const canSay = (ids: string | string[]) => (Array.isArray(ids) ? ids : [ids]).every(hasVoice) || ttsFallback;
