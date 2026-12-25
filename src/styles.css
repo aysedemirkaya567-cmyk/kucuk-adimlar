@@ -394,3 +394,13 @@ textarea { min-height: 96px; resize: vertical; }
 /* Fark bul: iki resim yan yana (dar ekranda alt alta) */
 .diff-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 400px)); gap: 16px; justify-content: center; width: 100%; }
 @media (max-width: 560px) { .diff-pair { grid-template-columns: minmax(0, 400px); } }
+
+/* Kendi sesiyle övgü */
+.praise-rec { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--surface-2); }
+.praise-rec > summary { cursor: pointer; font-weight: 700; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; list-style: none; }
+.praise-rec > summary::-webkit-details-marker { display: none; }
+.praise-rec > summary::after { content: '▾'; margin-left: auto; }
+.praise-rec[open] > summary::after { content: '▴'; }
+.clip-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.clip-list li { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 10px; background: var(--bg); }
+.praise-rec .progress { background: var(--bg); }

@@ -34,6 +34,33 @@ export const playCorrect = () => tones([523.25, 659.25], 0.12, 0.35, 0.1);
 /** Etkinlik bitti: dört notalı kısa, sakin bir arpej */
 export const playComplete = (delay = 0.35) => tones([523.25, 659.25, 783.99, 1046.5], 0.13, 0.5, 0.08, delay);
 
+/* Kendi sesiyle övgü: yetişkinin kaydettiği kısa sesler (Çocuk Modu kurulumunda ayarlanır) */
+let customClips: string[] = [];
+let customOn = false;
+let lastClip = -1;
+let clipAudio: HTMLAudioElement | null = null;
+export const setCustomPraise = (clips: string[], on: boolean) => { customClips = clips; customOn = on; };
+
+/** Doğru cevapta övgü: kayıtlı ses varsa onu (çan sesinden hemen sonra), yoksa Türkçe sesli okuma */
+export function praise(text: string, voice: boolean, delayMs = 320) {
+  if (customOn && customClips.length) {
+    try { window.speechSynthesis?.cancel(); } catch { /* */ }
+    let i = Math.floor(Math.random() * customClips.length);
+    if (customClips.length > 1 && i === lastClip) i = (i + 1) % customClips.length;
+    lastClip = i;
+    const src = customClips[i];
+    setTimeout(() => {
+      try {
+        clipAudio?.pause();
+        clipAudio = new Audio(src);
+        void clipAudio.play().catch(() => { if (voice) speak(text); });
+      } catch { if (voice) speak(text); }
+    }, delayMs);
+    return;
+  }
+  if (voice) speak(text);
+}
+
 export function speak(text: string) {
   try {
     if (!('speechSynthesis' in window)) return;
@@ -129,7 +156,7 @@ export function ShapeFind({ voice, onBack, level = 'orta' }: GameProps) {
       playCorrect();
       const p = randomPraise();
       setMsg(p);
-      if (voice) speak(p);
+      praise(p, voice);
       setLock(true);
       setTimeout(() => {
         setCount((c) => c + 1);
@@ -202,7 +229,7 @@ export function Matching({ voice, onBack, level = 'orta' }: GameProps) {
         playCorrect();
         const p = randomPraise();
         setMsg(p);
-        if (voice) speak(p);
+        praise(p, voice);
         setCards(next.map((x) => (x.e === c.e ? { ...x, matched: true } : x)));
       } else {
         busy.current = true;
@@ -279,7 +306,7 @@ export function Maze({ voice, onBack, level = 'orta' }: GameProps) {
       if (MAZE[r][c] === 'E') {
         const pr = `${randomPraise()} Tavşan havuca ulaştı!`;
         setMsg(pr);
-        if (voice) speak(pr);
+        praise(pr, voice, 450);
       }
       return [r, c];
     });
@@ -390,7 +417,7 @@ export function Coloring({ voice, onBack }: GameProps) {
       </svg>
       <p className="kid-praise" aria-live="polite">{msg}</p>
       <div className="row" style={{ justifyContent: 'center' }}>
-        <button className="btn big" disabled={filled < 2} onClick={() => { playComplete(0); const p = 'Ne güzel renkler! ' + randomPraise(); setMsg(p); if (voice) speak(p); }}>Bitti!</button>
+        <button className="btn big" disabled={filled < 2} onClick={() => { playComplete(0); const p = 'Ne güzel renkler! ' + randomPraise(); setMsg(p); praise(p, voice, 450); }}>Bitti!</button>
         <button className="btn secondary big" onClick={() => { setFills({}); setMsg(''); }}>Temizle</button>
         <button className="btn ghost big" onClick={onBack}>Başka etkinlik</button>
       </div>
@@ -450,7 +477,7 @@ export function SpotDiff({ voice, onBack, level = 'orta' }: GameProps) {
     playCorrect();
     const p = randomPraise();
     setMsg(p);
-    if (voice) speak(p);
+    praise(p, voice);
     setMisses(0);
     setFound((f) => [...f, id]);
   };

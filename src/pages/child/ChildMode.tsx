@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useStore } from '../../store';
 import { go } from '../../router';
 import { Notice, PinDialog } from '../../components/ui';
-import { Breathing, Coloring, Maze, Matching, ShapeFind, SpotDiff, setSfx, speak, type GameProps, type Level } from './games';
+import { PraiseRecorder } from '../../components/PraiseRecorder';
+import { Breathing, Coloring, Maze, Matching, ShapeFind, SpotDiff, setCustomPraise, setSfx, speak, type GameProps, type Level } from './games';
 
 const ACTIVITIES: { id: string; title: string; icon: string; C: (p: GameProps) => JSX.Element }[] = [
   { id: 'sekil', title: 'Şekil bul', icon: '🔺', C: ShapeFind },
@@ -24,6 +25,9 @@ export function ChildMode() {
   const [voice, setVoice] = useState(true);
   const [sfx, setSfxState] = useState(true);
   useEffect(() => { setSfx(sfx); }, [sfx]);
+  const clips = state.settings.praiseClips;
+  const customOn = state.settings.customPraise ?? false;
+  useEffect(() => { setCustomPraise((clips ?? []).map((c) => c.data), customOn); }, [clips, customOn]);
   const [activity, setActivity] = useState<string | null>(null);
   const [chosen, setChosen] = useState<string[]>(['nefes', 'sekil']);
   const [level, setLevel] = useState<Level>(() => ((state.children.find((c) => c.id === state.selectedChildId)?.age ?? 5) <= 4 ? 'kolay' : 'orta'));
@@ -122,6 +126,7 @@ export function ChildMode() {
               <input type="checkbox" checked={sfx} onChange={(e) => setSfxState(e.target.checked)} />
               <span>Doğru cevapta yumuşak ses efekti <span className="small muted">(kısa ve kısık bir “ding”; sese hassas çocuklarda kapatılabilir)</span></span>
             </label>
+            <PraiseRecorder />
             <label className="check"><input type="checkbox" checked={companion} onChange={(e) => setCompanion(e.target.checked)} /> Oturum boyunca çocuğun yanındayım.</label>
             <Notice kind="calm">
               <p>Puan, süre baskısı, ceza veya sıralama yoktur. Yanlış denemede çocuk nazikçe yeniden denemeye yönlendirilir. Fazla ekran uyaranı dikkati zorlaştırabileceğinden günde tek kısa oturum önerilir.</p>

@@ -105,6 +105,17 @@ export interface AppSettings {
   reduceMotion: boolean;
   largeText: boolean;
   autoTranscribe: boolean;
+  /** Yetişkinin kendi sesiyle kaydettiği kısa övgüler (data URL, yalnızca bu tarayıcıda) */
+  praiseClips?: PraiseClip[];
+  /** Doğru cevapta kayıtlı sesi çal */
+  customPraise?: boolean;
+}
+
+export interface PraiseClip {
+  id: string;
+  label: string;
+  data: string;
+  createdAt: string;
 }
 
 export interface AppState {
