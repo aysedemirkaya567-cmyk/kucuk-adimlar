@@ -1,5 +1,43 @@
 /**
  * Siteyle birlikte yayımlanan ses dosyaları (public/ses/<id>.mp3).
- * Bu dosya scripts/sesleri-ekle.py tarafından güncellenir. Boşken site yalnızca o tarayıcıda kaydedilen sesleri kullanır.
+ * Bu dosya scripts/sesleri-ekle.py tarafından güncellenir.
  */
-export const BUNDLED_VOICES: string[] = [];
+export const BUNDLED_VOICES: string[] = [
+  'menu',
+  'bitis',
+  'ovgu-1',
+  'ovgu-2',
+  'ovgu-3',
+  'ovgu-4',
+  'ovgu-5',
+  'renk-kirmizi',
+  'renk-mavi',
+  'renk-sari',
+  'renk-yesil',
+  'sekil-daire',
+  'sekil-kare',
+  'sekil-ucgen',
+  'sekil-yildiz',
+  'sekil-bitti',
+  'eslestir-bak',
+  'eslestir-bul',
+  'eslestir-dene',
+  'eslestir-bitti',
+  'labirent-yonerge',
+  'labirent-duvar',
+  'labirent-bitti',
+  'boya-yonerge',
+  'boya-bitti',
+  'fark-yonerge-2',
+  'fark-yonerge-3',
+  'fark-bak',
+  'fark-ipucu-cati',
+  'fark-ipucu-hayvan',
+  'fark-ipucu-agac',
+  'fark-bitti-2',
+  'fark-bitti-3',
+  'nefes-giris',
+  'nefes-al',
+  'nefes-ver',
+  'nefes-bitti',
+];

@@ -10,6 +10,8 @@ Seçenekler:
   --esik -35        sessizlik eşiği (dB)            --sessizlik 0.9   en kısa sessizlik (sn)
   --atla 5,12       tek kayıtta atlanacak parçalar (yanlış okunup tekrarlanan cümleler), 1'den sayılır
   --cikti DIZIN     çıktı klasörü (varsayılan public/ses)   --deneme  yalnızca parçaları say, dosya yazma
+  --zamanlar J.json tek kayıtta sessizlik yerine hazır zamanları kullan: [{"id": "...", "s": 1.2, "e": 3.4}, ...]
+                    (ör. konuşma tanımayla hizalanmış zamanlar)
 Gerekenler: ffmpeg, ffprobe
 """
 import argparse, json, os, re, subprocess, sys
@@ -80,11 +82,23 @@ def main():
     ap.add_argument('--atla', default='')
     ap.add_argument('--cikti', default=os.path.join(ROOT, 'public', 'ses'))
     ap.add_argument('--deneme', action='store_true')
+    ap.add_argument('--zamanlar')
     a = ap.parse_args()
     ids = line_ids()
     os.makedirs(a.cikti, exist_ok=True)
 
-    if a.kip == 'tek':
+    if a.kip == 'tek' and a.zamanlar:
+        times = json.load(open(a.zamanlar, encoding='utf-8'))
+        known = set(ids)
+        for t in times:
+            if t['id'] not in known:
+                sys.exit(f"bilinmeyen cümle: {t['id']}")
+            print(f"  {t['id']:18s} {t['s']:7.2f}-{t['e']:7.2f} sn")
+        if a.deneme:
+            return
+        for t in times:
+            encode(a.girdi, os.path.join(a.cikti, f"{t['id']}.mp3"), t['s'], t['e'])
+    elif a.kip == 'tek':
         segs = speech_segments(a.girdi, a.esik, a.sessizlik)
         skip = {int(x) for x in a.atla.split(',') if x.strip()}
         kept = [s for n, s in enumerate(segs, 1) if n not in skip]

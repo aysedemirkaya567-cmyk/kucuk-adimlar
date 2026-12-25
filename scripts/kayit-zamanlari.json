@@ -1,0 +1,224 @@
+[
+ {
+  "id": "menu",
+  "s": 0.0,
+  "e": 3.54,
+  "metin": "Merhaba! Ne yapmak istersin?"
+ },
+ {
+  "id": "bitis",
+  "s": 4.23,
+  "e": 8.52,
+  "metin": "Harika çalıştın. Şimdi ekranı kapatma zamanı."
+ },
+ {
+  "id": "ovgu-1",
+  "s": 9.47,
+  "e": 10.92,
+  "metin": "Aferin!"
+ },
+ {
+  "id": "ovgu-2",
+  "s": 10.97,
+  "e": 12.7,
+  "metin": "Harikasın!"
+ },
+ {
+  "id": "ovgu-3",
+  "s": 13.09,
+  "e": 14.38,
+  "metin": "Çok güzel!"
+ },
+ {
+  "id": "ovgu-4",
+  "s": 15.11,
+  "e": 16.08,
+  "metin": "Bravo!"
+ },
+ {
+  "id": "ovgu-5",
+  "s": 16.71,
+  "e": 18.24,
+  "metin": "Süpersin!"
+ },
+ {
+  "id": "renk-kirmizi",
+  "s": 20.53,
+  "e": 22.08,
+  "metin": "Kırmızı."
+ },
+ {
+  "id": "renk-mavi",
+  "s": 22.08,
+  "e": 23.12,
+  "metin": "Mavi."
+ },
+ {
+  "id": "renk-sari",
+  "s": 23.46,
+  "e": 24.9,
+  "metin": "Sarı."
+ },
+ {
+  "id": "renk-yesil",
+  "s": 25.05,
+  "e": 26.22,
+  "metin": "Yeşil."
+ },
+ {
+  "id": "sekil-daire",
+  "s": 26.93,
+  "e": 28.22,
+  "metin": "Daireyi bul."
+ },
+ {
+  "id": "sekil-kare",
+  "s": 28.57,
+  "e": 30.04,
+  "metin": "Kareyi bul."
+ },
+ {
+  "id": "sekil-ucgen",
+  "s": 30.51,
+  "e": 31.72,
+  "metin": "Üçgeni bul."
+ },
+ {
+  "id": "sekil-yildiz",
+  "s": 32.25,
+  "e": 33.48,
+  "metin": "Yıldızı bul."
+ },
+ {
+  "id": "sekil-bitti",
+  "s": 33.95,
+  "e": 36.44,
+  "metin": "Hepsini buldun! Harikasın!"
+ },
+ {
+  "id": "eslestir-bak",
+  "s": 37.57,
+  "e": 41.1,
+  "metin": "Resimlere iyi bak. Hazır olunca düğmeye bas."
+ },
+ {
+  "id": "eslestir-bul",
+  "s": 41.43,
+  "e": 43.06,
+  "metin": "Aynı resimleri bul."
+ },
+ {
+  "id": "eslestir-dene",
+  "s": 43.47,
+  "e": 44.63,
+  "metin": "Bir daha dene."
+ },
+ {
+  "id": "eslestir-bitti",
+  "s": 44.99,
+  "e": 46.66,
+  "metin": "Hepsini eşleştirdin."
+ },
+ {
+  "id": "labirent-yonerge",
+  "s": 48.15,
+  "e": 51.38,
+  "metin": "Tavşanı havuca götür. Parmağına yoldu çiz."
+ },
+ {
+  "id": "labirent-duvar",
+  "s": 51.99,
+  "e": 54.46,
+  "metin": "Orada duvar var. Başka yol dene."
+ },
+ {
+  "id": "labirent-bitti",
+  "s": 54.65,
+  "e": 56.5,
+  "metin": "Tavşan havuca ulaştı."
+ },
+ {
+  "id": "boya-yonerge",
+  "s": 57.15,
+  "e": 60.66,
+  "metin": "Bir renk seç. Sonra resme dokun."
+ },
+ {
+  "id": "boya-bitti",
+  "s": 60.93,
+  "e": 62.46,
+  "metin": "Ne güzel renkler!"
+ },
+ {
+  "id": "fark-yonerge-2",
+  "s": 63.03,
+  "e": 67.68,
+  "metin": "İki resim arasında iki fark var. İkinci resimde farka dokun."
+ },
+ {
+  "id": "fark-yonerge-3",
+  "s": 67.89,
+  "e": 72.92,
+  "metin": "İki resim arasında üç fark var. İkinci resimde farka dokun."
+ },
+ {
+  "id": "fark-bak",
+  "s": 72.92,
+  "e": 75.14,
+  "metin": "Bir daha bak."
+ },
+ {
+  "id": "fark-ipucu-cati",
+  "s": 75.6,
+  "e": 78.1,
+  "metin": "İpucu evin çatısına bak."
+ },
+ {
+  "id": "fark-ipucu-hayvan",
+  "s": 78.61,
+  "e": 81.68,
+  "metin": "İpucu çimenlerdeki hayvana bak."
+ },
+ {
+  "id": "fark-ipucu-agac",
+  "s": 81.99,
+  "e": 84.1,
+  "metin": "İpucu ağaca bak."
+ },
+ {
+  "id": "fark-bitti-2",
+  "s": 84.89,
+  "e": 86.4,
+  "metin": "İki farkıda buldun."
+ },
+ {
+  "id": "fark-bitti-3",
+  "s": 86.89,
+  "e": 88.54,
+  "metin": "Üç farkıda buldun."
+ },
+ {
+  "id": "nefes-giris",
+  "s": 89.71,
+  "e": 93.54,
+  "metin": "Ayıcık balon şişirmek istiyor. Ona yardım eder misin?"
+ },
+ {
+  "id": "nefes-al",
+  "s": 94.43,
+  "e": 97.9,
+  "metin": "Burnundan yavaşça nefes al. Çiçeği kokla."
+ },
+ {
+  "id": "nefes-ver",
+  "s": 98.35,
+  "e": 101.76,
+  "metin": "Ağzından yavaşça üfle. Balonu şişir."
+ },
+ {
+  "id": "nefes-bitti",
+  "s": 102.17,
+  "e": 106.28,
+  "metin": "Balon kocaman oldu. Şimdi çok sakinsin. Aferin!"
+ }
+]
