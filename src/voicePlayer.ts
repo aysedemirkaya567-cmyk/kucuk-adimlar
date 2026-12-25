@@ -96,12 +96,38 @@ let active: AudioBufferSourceNode[] = [];
 type Clip = { buf: AudioBuffer; off: number; dur: number };
 const clipCache = new Map<string, Promise<Clip | null>>();
 
-function ctx() {
+/** Ortak ses motoru (ses efektleri de bunu kullanır). */
+export function ctx() {
   try {
-    actx ??= new AudioContext();
-    if (actx.state === 'suspended') void actx.resume();
+    if (!actx) {
+      // iPhone: sessiz anahtarı açıkken de çalsın (medya oynatımı gibi davran)
+      try { (navigator as unknown as { audioSession?: { type: string } }).audioSession!.type = 'playback'; } catch { /* desteklenmiyor */ }
+      actx = new AudioContext();
+    }
+    if (actx.state !== 'running') void actx.resume().catch(() => { /* */ });
     return actx;
   } catch { return null; }
+}
+
+/* Telefonlar sesi ancak bir dokunuşla açar: ilk dokunuşta ses motorunu uyandır. */
+if (typeof window !== 'undefined') {
+  const unlock = () => {
+    const c = ctx();
+    if (!c) return;
+    try {
+      const b = c.createBuffer(1, 1, 22050);
+      const s = c.createBufferSource();
+      s.buffer = b; s.connect(c.destination); s.start(0);
+    } catch { /* */ }
+    if (c.state === 'running') {
+      window.removeEventListener('pointerdown', unlock, true);
+      window.removeEventListener('touchend', unlock, true);
+      window.removeEventListener('keydown', unlock, true);
+    }
+  };
+  window.addEventListener('pointerdown', unlock, true);
+  window.addEventListener('touchend', unlock, true);
+  window.addEventListener('keydown', unlock, true);
 }
 
 /** Sesin gerçekten başladığı ve bittiği yeri bulur (10 ms'lik pencerelerle). */
@@ -196,7 +222,8 @@ export function say(ids: string | string[], opts: { delay?: number; text?: strin
     const c = ctx();
     const clips = c ? await Promise.all(srcs.map((s) => loadClip(s!))) : [];
     if (my !== seq) return;
-    if (!c || clips.some((x) => !x)) { fallbackChain(); return; }
+    // Ses motoru çalışmıyorsa (telefon henüz izin vermediyse) klasik yöntemle çal
+    if (!c || c.state !== 'running' || clips.some((x) => !x)) { fallbackChain(); return; }
     let t = c.currentTime + 0.03;
     clips.forEach((clip, i) => {
       const { buf, off, dur } = clip!;

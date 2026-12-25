@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { canSay, hasVoice, say, stopVoice, useVoices } from '../../voicePlayer';
+import { canSay, ctx as audioCtx, hasVoice, say, stopVoice, useVoices } from '../../voicePlayer';
 
 /* ---------------- Ortak yardımcılar ---------------- */
 const PRAISES = ['Aferin!', 'Harikasın!', 'Çok güzel!', 'Bravo!', 'Süpersin!'];
@@ -15,23 +15,22 @@ export function pickPraise() {
 /* Yumuşak ses efektleri (Web Audio; dosya yok). Düşük ses, kısa, sinüs dalgası. */
 let sfxOn = true;
 export const setSfx = (on: boolean) => { sfxOn = on; };
-let actx: AudioContext | null = null;
 function tones(notes: number[], step: number, len: number, vol: number, delay = 0) {
   if (!sfxOn) return;
   try {
-    actx = actx ?? new AudioContext();
-    if (actx.state === 'suspended') void actx.resume();
+    const actx = audioCtx();
+    if (!actx) return;
     const t0 = actx.currentTime + delay;
     notes.forEach((f, i) => {
-      const o = actx!.createOscillator();
-      const g = actx!.createGain();
+      const o = actx.createOscillator();
+      const g = actx.createGain();
       o.type = 'sine';
       o.frequency.value = f;
       const s = t0 + i * step;
       g.gain.setValueAtTime(0.0001, s);
       g.gain.exponentialRampToValueAtTime(vol, s + 0.02);
       g.gain.exponentialRampToValueAtTime(0.0001, s + len);
-      o.connect(g).connect(actx!.destination);
+      o.connect(g).connect(actx.destination);
       o.start(s);
       o.stop(s + len + 0.05);
     });
