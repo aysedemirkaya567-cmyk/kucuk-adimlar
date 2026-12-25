@@ -3,7 +3,7 @@ import { useStore } from '../../store';
 import { go } from '../../router';
 import { Notice, PinDialog } from '../../components/ui';
 import { VOICE_LINES } from '../../data/voice';
-import { say, stopVoice, useVoices, voiceCount } from '../../voicePlayer';
+import { preloadVoices, say, stopVoice, useVoices, voiceCount } from '../../voicePlayer';
 import { Breathing, Coloring, Maze, Matching, ShapeFind, SpotDiff, setSfx, type GameProps, type Level } from './games';
 
 const ACTIVITIES: { id: string; title: string; icon: string; C: (p: GameProps) => JSX.Element }[] = [
@@ -56,7 +56,7 @@ export function ChildMode() {
   useEffect(() => {
     if (!voice) return;
     if (phase === 'end') say('bitis');
-    if (phase === 'menu') say('menu', { delay: 200 });
+    if (phase === 'menu') { preloadVoices(); say('menu', { delay: 200 }); }
   }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const unlock = useCallback(() => setPhase('setup'), []);

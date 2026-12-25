@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { canSay, say, stopVoice, useVoices } from '../../voicePlayer';
+import { canSay, hasVoice, say, stopVoice, useVoices } from '../../voicePlayer';
 
 /* ---------------- Ortak yardımcılar ---------------- */
 const PRAISES = ['Aferin!', 'Harikasın!', 'Çok güzel!', 'Bravo!', 'Süpersin!'];
@@ -90,6 +90,9 @@ const COLORS = [
 ];
 const SHAPE_LINE: Record<ShapeKind, string> = { daire: 'sekil-daire', kare: 'sekil-kare', 'üçgen': 'sekil-ucgen', 'yıldız': 'sekil-yildiz' };
 const COLOR_LINE: Record<string, string> = { 'kırmızı': 'renk-kirmizi', mavi: 'renk-mavi', 'sarı': 'renk-sari', 'yeşil': 'renk-yesil' };
+const SHAPE_SLUG: Record<ShapeKind, string> = { daire: 'daire', kare: 'kare', 'üçgen': 'ucgen', 'yıldız': 'yildiz' };
+/** Orta seviye tam cümle kaydı: “Mavi kareyi bul.” */
+const comboLine = (o: Opt) => `bul-${COLOR_LINE[o.color.name].slice(5)}-${SHAPE_SLUG[o.kind]}`;
 const ACC: Record<ShapeKind, string> = { daire: 'daireyi', kare: 'kareyi', 'üçgen': 'üçgeni', 'yıldız': 'yıldızı' };
 
 function Shape({ kind, color, size = 76 }: { kind: ShapeKind; color: string; size?: number }) {
@@ -113,7 +116,9 @@ function makeRound(level: Level = 'orta'): { target: Opt; options: Opt[] } {
   }
   const all: Opt[] = SHAPES.flatMap((k) => COLORS.map((c) => ({ kind: k, color: c })));
   const shuffled = [...all].sort(() => Math.random() - 0.5);
-  const target = shuffled[0];
+  // Yetişkinin tam cümle olarak kaydettiği yönergeler varsa hedefi onlardan seç (doğal tonlama)
+  const recorded = shuffled.filter((o) => hasVoice(comboLine(o)));
+  const target = recorded.length >= 4 ? recorded[0] : shuffled[0];
   const options = [target, ...shuffled.slice(1).filter((o) => !(o.kind === target.kind && o.color.name === target.color.name)).slice(0, 5)].sort(() => Math.random() - 0.5);
   return { target, options };
 }
@@ -129,7 +134,8 @@ export function ShapeFind({ voice, onBack, level = 'orta' }: GameProps) {
 
   const cap = (t: string) => t.charAt(0).toLocaleUpperCase('tr-TR') + t.slice(1);
   const instr = easy ? `${cap(ACC[round.target.kind])} bul.` : `${cap(round.target.color.name)} ${ACC[round.target.kind]} bul.`;
-  const instrLine = easy ? [SHAPE_LINE[round.target.kind]] : [COLOR_LINE[round.target.color.name], SHAPE_LINE[round.target.kind]];
+  const combo = comboLine(round.target);
+  const instrLine = easy ? [SHAPE_LINE[round.target.kind]] : hasVoice(combo) ? [combo] : [COLOR_LINE[round.target.color.name], SHAPE_LINE[round.target.kind]];
 
   const pick = (o: Opt, i: number) => {
     if (lock) return;

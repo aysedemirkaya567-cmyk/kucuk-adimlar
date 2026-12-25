@@ -1,0 +1,38 @@
+[
+ {
+  "id": "bul-mavi-kare",
+  "s": 0.62,
+  "e": 2.2,
+  "metin": "Mavi karayı bul."
+ },
+ {
+  "id": "bul-yesil-kare",
+  "s": 2.4,
+  "e": 4.34,
+  "metin": "Yeşil karayı bul."
+ },
+ {
+  "id": "bul-mavi-daire",
+  "s": 4.71,
+  "e": 6.58,
+  "metin": "Mavi daireyi bul."
+ },
+ {
+  "id": "bul-yesil-daire",
+  "s": 6.63,
+  "e": 8.68,
+  "metin": "Yeşil daireyi bul."
+ },
+ {
+  "id": "bul-kirmizi-daire",
+  "s": 9.11,
+  "e": 10.86,
+  "metin": "Kırmızı daireyi bul."
+ },
+ {
+  "id": "bul-kirmizi-kare",
+  "s": 11.27,
+  "e": 13.08,
+  "metin": "Kırmızı karayı bul."
+ }
+]

@@ -26,7 +26,7 @@ export const VOICE_LINES: VoiceLine[] = [
   { id: 'ovgu-4', group: 'ovgu', text: 'Bravo!' },
   { id: 'ovgu-5', group: 'ovgu', text: 'Süpersin!' },
 
-  { id: 'renk-kirmizi', group: 'sekil', text: 'Kırmızı', note: 'Tek kelime. Ardından şekil cümlesi çalınır: “Kırmızı … üçgeni bul.”' },
+  { id: 'renk-kirmizi', group: 'sekil', text: 'Kırmızı', note: 'Yedek: tam cümle kaydı (ör. “Kırmızı üçgeni bul.”) yoksa bu kelime ile şekil cümlesi boşluksuz birleştirilir.' },
   { id: 'renk-mavi', group: 'sekil', text: 'Mavi', note: 'Tek kelime.' },
   { id: 'renk-sari', group: 'sekil', text: 'Sarı', note: 'Tek kelime.' },
   { id: 'renk-yesil', group: 'sekil', text: 'Yeşil', note: 'Tek kelime.' },
@@ -61,6 +61,24 @@ export const VOICE_LINES: VoiceLine[] = [
   { id: 'nefes-al', group: 'nefes', text: 'Burnundan yavaşça nefes al. Çiçeği kokla.' },
   { id: 'nefes-ver', group: 'nefes', text: 'Ağzından yavaşça üfle. Balonu şişir.' },
   { id: 'nefes-bitti', group: 'nefes', text: 'Balon kocaman oldu! Şimdi çok sakinsin. Aferin!' },
+
+  // Orta seviye şekil yönergeleri: tam cümle olarak kaydedilir (doğal tonlama için)
+  { id: 'bul-kirmizi-daire', group: 'sekil', text: 'Kırmızı daireyi bul.', note: 'Orta seviye: renk ve şekli tek cümle hâlinde, araya durak koymadan söyleyin.' },
+  { id: 'bul-kirmizi-kare', group: 'sekil', text: 'Kırmızı kareyi bul.'},
+  { id: 'bul-kirmizi-ucgen', group: 'sekil', text: 'Kırmızı üçgeni bul.'},
+  { id: 'bul-kirmizi-yildiz', group: 'sekil', text: 'Kırmızı yıldızı bul.'},
+  { id: 'bul-mavi-daire', group: 'sekil', text: 'Mavi daireyi bul.'},
+  { id: 'bul-mavi-kare', group: 'sekil', text: 'Mavi kareyi bul.'},
+  { id: 'bul-mavi-ucgen', group: 'sekil', text: 'Mavi üçgeni bul.'},
+  { id: 'bul-mavi-yildiz', group: 'sekil', text: 'Mavi yıldızı bul.'},
+  { id: 'bul-sari-daire', group: 'sekil', text: 'Sarı daireyi bul.'},
+  { id: 'bul-sari-kare', group: 'sekil', text: 'Sarı kareyi bul.'},
+  { id: 'bul-sari-ucgen', group: 'sekil', text: 'Sarı üçgeni bul.'},
+  { id: 'bul-sari-yildiz', group: 'sekil', text: 'Sarı yıldızı bul.'},
+  { id: 'bul-yesil-daire', group: 'sekil', text: 'Yeşil daireyi bul.'},
+  { id: 'bul-yesil-kare', group: 'sekil', text: 'Yeşil kareyi bul.'},
+  { id: 'bul-yesil-ucgen', group: 'sekil', text: 'Yeşil üçgeni bul.'},
+  { id: 'bul-yesil-yildiz', group: 'sekil', text: 'Yeşil yıldızı bul.'},
 ];
 
 export const lineText = (id: string) => VOICE_LINES.find((l) => l.id === id)?.text ?? '';

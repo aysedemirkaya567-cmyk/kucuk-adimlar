@@ -88,10 +88,73 @@ export function useVoices() {
   }, []);
 }
 
+/* ---- Web Audio ile kesintisiz çalma ----
+ * Parçalar önceden çözülür, baştaki/sondaki sessizlik kırpılır ve art arda zamanlanır.
+ * Böylece "Mavi" + "kareyi bul." araya boşluk girmeden tek cümle gibi çalar. */
+let actx: AudioContext | null = null;
+let active: AudioBufferSourceNode[] = [];
+type Clip = { buf: AudioBuffer; off: number; dur: number };
+const clipCache = new Map<string, Promise<Clip | null>>();
+
+function ctx() {
+  try {
+    actx ??= new AudioContext();
+    if (actx.state === 'suspended') void actx.resume();
+    return actx;
+  } catch { return null; }
+}
+
+/** Sesin gerçekten başladığı ve bittiği yeri bulur (10 ms'lik pencerelerle). */
+function trimRange(buf: AudioBuffer): { off: number; dur: number } {
+  const d = buf.getChannelData(0);
+  const win = Math.max(1, Math.round(buf.sampleRate * 0.01));
+  let peak = 0;
+  for (let i = 0; i < d.length; i++) peak = Math.max(peak, Math.abs(d[i]));
+  const th = Math.max(0.01, peak * 0.06);
+  const loud = (w: number) => {
+    let m = 0;
+    for (let i = w * win, e = Math.min(d.length, i + win); i < e; i++) m = Math.max(m, Math.abs(d[i]));
+    return m >= th;
+  };
+  const n = Math.ceil(d.length / win);
+  let a = 0, b = n - 1;
+  while (a < n && !loud(a)) a++;
+  while (b > a && !loud(b)) b--;
+  if (a >= n) return { off: 0, dur: buf.duration };
+  const off = Math.max(0, (a * win) / buf.sampleRate - 0.02);
+  const endT = Math.min(buf.duration, ((b + 1) * win) / buf.sampleRate + 0.07);
+  return { off, dur: endT - off };
+}
+
+function loadClip(src: string): Promise<Clip | null> {
+  let p = clipCache.get(src);
+  if (!p) {
+    p = (async () => {
+      const c = ctx();
+      if (!c) return null;
+      const data = await (await fetch(src)).arrayBuffer();
+      const buf = await c.decodeAudioData(data);
+      return { buf, ...trimRange(buf) };
+    })().catch(() => null);
+    clipCache.set(src, p);
+  }
+  return p;
+}
+
+/** Çocuk Modu açılınca tüm sesleri önceden hazırlar; ilk çalmada gecikme olmaz. */
+export function preloadVoices() {
+  for (const l of VOICE_LINES) {
+    const s = srcOf(l.id);
+    if (s) void loadClip(s);
+  }
+}
+
 export function stopVoice() {
   seq++;
   try { current?.pause(); } catch { /* */ }
   current = null;
+  for (const n of active) { try { n.stop(); } catch { /* */ } }
+  active = [];
   try { window.speechSynthesis?.cancel(); } catch { /* */ }
 }
 
@@ -113,24 +176,48 @@ export function say(ids: string | string[], opts: { delay?: number; text?: strin
   stopVoice();
   const my = seq;
   const srcs = list.map(srcOf);
-  const run = () => {
-    if (my !== seq) return;
-    if (srcs.every(Boolean)) {
-      let i = 0;
-      const next = () => {
-        if (my !== seq || i >= srcs.length) return;
-        const a = new Audio(srcs[i++]!);
-        current = a;
-        a.onended = next;
-        void a.play().catch(() => { /* oynatılamadı */ });
-      };
-      next();
-    } else if (ttsFallback) {
-      tts(opts.text ?? list.map(lineText).join(' '));
-    }
+  const fallbackChain = () => {
+    let i = 0;
+    const next = () => {
+      if (my !== seq || i >= srcs.length) return;
+      const a = new Audio(srcs[i++]!);
+      current = a;
+      a.onended = next;
+      void a.play().catch(() => { /* oynatılamadı */ });
+    };
+    next();
   };
-  if (opts.delay) setTimeout(run, opts.delay);
-  else run();
+  const run = async () => {
+    if (my !== seq) return;
+    if (!srcs.every(Boolean)) {
+      if (ttsFallback) tts(opts.text ?? list.map(lineText).join(' '));
+      return;
+    }
+    const c = ctx();
+    const clips = c ? await Promise.all(srcs.map((s) => loadClip(s!))) : [];
+    if (my !== seq) return;
+    if (!c || clips.some((x) => !x)) { fallbackChain(); return; }
+    let t = c.currentTime + 0.03;
+    clips.forEach((clip, i) => {
+      const { buf, off, dur } = clip!;
+      const src = c.createBufferSource();
+      const g = c.createGain();
+      src.buffer = buf;
+      // kısa yumuşak giriş/çıkış: kırpılan yerde "tık" sesi olmasın
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(1, t + 0.008);
+      g.gain.setValueAtTime(1, t + dur - 0.02);
+      g.gain.linearRampToValueAtTime(0, t + dur);
+      src.connect(g).connect(c.destination);
+      src.start(t, off, dur);
+      active.push(src);
+      // Renk + şekil tek cümledir: araya boşluk koyma. Ayrı cümleler arasında kısa, doğal bir nefes payı.
+      const joined = list[i].startsWith('renk-');
+      t += dur + (joined ? -0.02 : 0.25);
+    });
+  };
+  if (opts.delay) setTimeout(() => void run(), opts.delay);
+  else void run();
 }
 
 /** Bir ses dosyasını doğrudan çalar (yönetim sayfasında önizleme için). */

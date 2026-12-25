@@ -40,4 +40,10 @@ export const BUNDLED_VOICES: string[] = [
   'nefes-al',
   'nefes-ver',
   'nefes-bitti',
+  'bul-kirmizi-daire',
+  'bul-kirmizi-kare',
+  'bul-mavi-daire',
+  'bul-mavi-kare',
+  'bul-yesil-daire',
+  'bul-yesil-kare',
 ];

@@ -1,6 +1,6 @@
 # 🎙️ Ses kayıt metni
 
-Çocuk Modu'ndaki yönergeler ve övgüler bu 37 cümleden oluşur. Siteyi kendi sesinizle konuşturmak için bu cümleleri kaydedin; bilgisayar sesi kullanılmaz.
+Çocuk Modu'ndaki yönergeler ve övgüler bu 53 cümleden oluşur. Siteyi kendi sesinizle konuşturmak için bu cümleleri kaydedin; bilgisayar sesi kullanılmaz.
 
 Çocuğun adı geçmeyen cümleler seçildi. Böylece aynı kayıt sınıftaki bütün çocuklar için kullanılabilir.
 
@@ -38,15 +38,31 @@ Sitede ⚙️ Ayarlar → **🎙️ Sesim** sayfasını açın. Her cümlenin ya
 
 ### 🔺 Şekil bul
 
-8. Kırmızı  _(tek kelime)_
-9. Mavi  _(tek kelime)_
-10. Sarı  _(tek kelime)_
-11. Yeşil  _(tek kelime)_
+8. Kırmızı
+9. Mavi
+10. Sarı
+11. Yeşil
 12. Daireyi bul.
 13. Kareyi bul.
 14. Üçgeni bul.
 15. Yıldızı bul.
 16. Hepsini buldun, harikasın!
+38. Kırmızı daireyi bul.
+39. Kırmızı kareyi bul.
+40. Kırmızı üçgeni bul.  ⬅ _henüz kaydedilmedi_
+41. Kırmızı yıldızı bul.  ⬅ _henüz kaydedilmedi_
+42. Mavi daireyi bul.
+43. Mavi kareyi bul.
+44. Mavi üçgeni bul.  ⬅ _henüz kaydedilmedi_
+45. Mavi yıldızı bul.  ⬅ _henüz kaydedilmedi_
+46. Sarı daireyi bul.  ⬅ _henüz kaydedilmedi_
+47. Sarı kareyi bul.  ⬅ _henüz kaydedilmedi_
+48. Sarı üçgeni bul.  ⬅ _henüz kaydedilmedi_
+49. Sarı yıldızı bul.  ⬅ _henüz kaydedilmedi_
+50. Yeşil daireyi bul.
+51. Yeşil kareyi bul.
+52. Yeşil üçgeni bul.  ⬅ _henüz kaydedilmedi_
+53. Yeşil yıldızı bul.  ⬅ _henüz kaydedilmedi_
 
 ### 🃏 Eşleştir
 
@@ -88,4 +104,5 @@ Sitede ⚙️ Ayarlar → **🎙️ Sesim** sayfasını açın. Her cümlenin ya
 
 - Telefonu ağzınızdan bir karış uzakta tutun.
 - Övgüleri gülümseyerek söyleyin; ses tonuna yansır.
-- Tek kelimelik renkleri (8-11) düz bir tonla söyleyin. Ardından "…üçgeni bul" gibi bir cümle eklenerek çalınır.
+- Orta seviye şekil yönergelerini (38-53) renk ve şekil arasında durmadan, tek cümle gibi söyleyin: "Mavi kareyi bul."
+- Tek kelimelik renkler (8-11) yalnızca yedektir: tam cümle kaydı olmayan bir renk-şekil için kelimeler boşluksuz birleştirilir.
