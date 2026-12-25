@@ -9,7 +9,13 @@ function load(): AppState {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as AppState;
-      if (parsed.version === 5) return parsed;
+      if (parsed.version === 5) {
+        // Eski "kendi sesimle övgü" denemesinin kayıtları artık ayrı ses deposunda tutuluyor
+        const st = parsed.settings as unknown as Record<string, unknown>;
+        delete st.praiseClips;
+        delete st.customPraise;
+        return parsed;
+      }
     }
   } catch {
     /* bozuk veri — örnek veriye dön */

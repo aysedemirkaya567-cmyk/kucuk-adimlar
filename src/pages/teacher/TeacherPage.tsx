@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useStore } from '../../store';
 import { Breathing } from '../child/games';
+import { stopVoice } from '../../voicePlayer';
 import { ChildPicker, NotDiagnosticNotice, Tabs } from '../../components/ui';
 import { TokenBoard } from '../../components/TokenBoard';
 import { Journal } from './Journal';
@@ -39,9 +40,9 @@ export function TeacherPage({ tab = 'gunluk' }: { tab?: string }) {
           <div className="stack center" style={{ width: 'min(760px, 100%)' }}>
             <p className="kid-title" style={{ margin: 0 }}>🎈 Hep birlikte balon şişirelim</p>
             <label className="check" style={{ justifyContent: 'center' }}>
-              <input type="checkbox" checked={breathVoice} onChange={(e) => setBreathVoice(e.target.checked)} /> Yönergeleri sesli oku
+              <input type="checkbox" checked={breathVoice} onChange={(e) => setBreathVoice(e.target.checked)} /> Yönergeleri sizin sesinizle çal
             </label>
-            <Breathing voice={breathVoice} onBack={() => { window.speechSynthesis?.cancel(); setBreath(false); }} backLabel="Kapat" />
+            <Breathing voice={breathVoice} onBack={() => { stopVoice(); setBreath(false); }} backLabel="Kapat" />
             <p className="small muted">Geçişlerden önce ya da hareketli bir etkinliğin ardından sınıfça 1-2 dakika kullanılabilir. PIN gerekmez; grup etkinliğidir.</p>
           </div>
         </div>

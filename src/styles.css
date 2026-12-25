@@ -395,12 +395,18 @@ textarea { min-height: 96px; resize: vertical; }
 .diff-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 400px)); gap: 16px; justify-content: center; width: 100%; }
 @media (max-width: 560px) { .diff-pair { grid-template-columns: minmax(0, 400px); } }
 
-/* Kendi sesiyle övgü */
-.praise-rec { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--surface-2); }
-.praise-rec > summary { cursor: pointer; font-weight: 700; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; list-style: none; }
-.praise-rec > summary::-webkit-details-marker { display: none; }
-.praise-rec > summary::after { content: '▾'; margin-left: auto; }
-.praise-rec[open] > summary::after { content: '▴'; }
-.clip-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.clip-list li { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 10px; background: var(--bg); }
-.praise-rec .progress { background: var(--bg); }
+/* Sesim: yetişkinin kendi sesi */
+.voice-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.voice-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.voice-lines li { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); }
+.voice-lines li.has { border-color: var(--sage-200, #c9dcc5); background: var(--sage-50); }
+.vl-num { width: 28px; height: 28px; border-radius: 50%; background: var(--surface-2); display: grid; place-items: center; font-weight: 800; font-size: 0.85rem; }
+.voice-lines li.has .vl-num { background: var(--sage-700); color: #fff; }
+.vl-text { display: flex; flex-direction: column; gap: 2px; }
+.vl-status { color: var(--muted, #5b6472); }
+.voice-lines li.has .vl-status { color: var(--sage-800); font-weight: 600; }
+.vl-actions { display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; }
+@media (max-width: 560px) {
+  .voice-lines li { grid-template-columns: 28px minmax(0, 1fr); }
+  .vl-actions { grid-column: 2; flex-wrap: wrap; }
+}

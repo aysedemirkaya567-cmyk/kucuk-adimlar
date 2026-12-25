@@ -1,8 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { canSay, say, stopVoice, useVoices } from '../../voicePlayer';
 
 /* ---------------- Ortak yardımcılar ---------------- */
 const PRAISES = ['Aferin!', 'Harikasın!', 'Çok güzel!', 'Bravo!', 'Süpersin!'];
-export const randomPraise = () => PRAISES[Math.floor(Math.random() * PRAISES.length)];
+let lastPraise = -1;
+/** Rastgele övgü (aynısı üst üste gelmez); id, kayıtlı sesin adıdır. */
+export function pickPraise() {
+  let i = Math.floor(Math.random() * PRAISES.length);
+  if (i === lastPraise) i = (i + 1) % PRAISES.length;
+  lastPraise = i;
+  return { id: `ovgu-${i + 1}`, text: PRAISES[i] };
+}
 
 /* Yumuşak ses efektleri (Web Audio; dosya yok). Düşük ses, kısa, sinüs dalgası. */
 let sfxOn = true;
@@ -34,58 +42,28 @@ export const playCorrect = () => tones([523.25, 659.25], 0.12, 0.35, 0.1);
 /** Etkinlik bitti: dört notalı kısa, sakin bir arpej */
 export const playComplete = (delay = 0.35) => tones([523.25, 659.25, 783.99, 1046.5], 0.13, 0.5, 0.08, delay);
 
-/* Kendi sesiyle övgü: yetişkinin kaydettiği kısa sesler (Çocuk Modu kurulumunda ayarlanır) */
-let customClips: string[] = [];
-let customOn = false;
-let lastClip = -1;
-let clipAudio: HTMLAudioElement | null = null;
-export const setCustomPraise = (clips: string[], on: boolean) => { customClips = clips; customOn = on; };
-
-/** Doğru cevapta övgü: kayıtlı ses varsa onu (çan sesinden hemen sonra), yoksa Türkçe sesli okuma */
-export function praise(text: string, voice: boolean, delayMs = 320) {
-  if (customOn && customClips.length) {
-    try { window.speechSynthesis?.cancel(); } catch { /* */ }
-    let i = Math.floor(Math.random() * customClips.length);
-    if (customClips.length > 1 && i === lastClip) i = (i + 1) % customClips.length;
-    lastClip = i;
-    const src = customClips[i];
-    setTimeout(() => {
-      try {
-        clipAudio?.pause();
-        clipAudio = new Audio(src);
-        void clipAudio.play().catch(() => { if (voice) speak(text); });
-      } catch { if (voice) speak(text); }
-    }, delayMs);
-    return;
-  }
-  if (voice) speak(text);
+/** Doğru cevapta: çan sesinin hemen ardından yetişkinin sesiyle övgü */
+function cheer(ids: string[], voice: boolean, delay = 320) {
+  if (voice) say(ids, { delay });
 }
 
-export function speak(text: string) {
-  try {
-    if (!('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'tr-TR';
-    u.rate = 0.9;
-    u.pitch = 1.1;
-    window.speechSynthesis.speak(u);
-  } catch { /* */ }
-}
-
-function Instruction({ text, voice }: { text: string; voice: boolean }) {
-  useEffect(() => { if (voice) speak(text); }, [text, voice]);
+function Instruction({ text, line, voice }: { text: string; line: string | string[]; voice: boolean }) {
+  useVoices();
+  const key = Array.isArray(line) ? line.join('+') : line;
+  useEffect(() => { if (voice) say(line); }, [key, voice]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="row" style={{ justifyContent: 'center', flexWrap: 'nowrap' }}>
       <p className="kid-hint" style={{ margin: 0, fontWeight: 700, color: 'var(--ink)' }}>{text}</p>
-      <button className="kid-btn" style={{ width: 52, height: 52, fontSize: '1.4rem', flex: 'none' }} onClick={() => speak(text)} aria-label="Yönergeyi dinle">🔊</button>
+      {voice && canSay(line) && (
+        <button className="kid-btn" style={{ width: 52, height: 52, fontSize: '1.4rem', flex: 'none' }} onClick={() => say(line)} aria-label="Yönergeyi dinle">🔊</button>
+      )}
     </div>
   );
 }
 
-function Done({ text, onAgain, onBack, backLabel = 'Başka etkinlik' }: { text: string; onAgain: () => void; onBack: () => void; backLabel?: string }) {
+function Done({ text, line, voice, onAgain, onBack, backLabel = 'Başka etkinlik' }: { text: string; line: string; voice: boolean; onAgain: () => void; onBack: () => void; backLabel?: string }) {
   const played = useRef(false);
-  useEffect(() => { if (!played.current) { played.current = true; playComplete(); } }, []);
+  useEffect(() => { if (!played.current) { played.current = true; playComplete(); if (voice) say(line, { delay: 750 }); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="stack center">
       <div style={{ fontSize: '4rem' }} aria-hidden>🌟</div>
@@ -110,6 +88,8 @@ const COLORS = [
   { name: 'sarı', hex: '#e2b53e' },
   { name: 'yeşil', hex: '#5e9e6a' },
 ];
+const SHAPE_LINE: Record<ShapeKind, string> = { daire: 'sekil-daire', kare: 'sekil-kare', 'üçgen': 'sekil-ucgen', 'yıldız': 'sekil-yildiz' };
+const COLOR_LINE: Record<string, string> = { 'kırmızı': 'renk-kirmizi', mavi: 'renk-mavi', 'sarı': 'renk-sari', 'yeşil': 'renk-yesil' };
 const ACC: Record<ShapeKind, string> = { daire: 'daireyi', kare: 'kareyi', 'üçgen': 'üçgeni', 'yıldız': 'yıldızı' };
 
 function Shape({ kind, color, size = 76 }: { kind: ShapeKind; color: string; size?: number }) {
@@ -149,14 +129,15 @@ export function ShapeFind({ voice, onBack, level = 'orta' }: GameProps) {
 
   const cap = (t: string) => t.charAt(0).toLocaleUpperCase('tr-TR') + t.slice(1);
   const instr = easy ? `${cap(ACC[round.target.kind])} bul.` : `${cap(round.target.color.name)} ${ACC[round.target.kind]} bul.`;
+  const instrLine = easy ? [SHAPE_LINE[round.target.kind]] : [COLOR_LINE[round.target.color.name], SHAPE_LINE[round.target.kind]];
 
   const pick = (o: Opt, i: number) => {
     if (lock) return;
     if (o === round.target) {
       playCorrect();
-      const p = randomPraise();
-      setMsg(p);
-      praise(p, voice);
+      const p = pickPraise();
+      setMsg(p.text);
+      cheer([p.id], voice);
       setLock(true);
       setTimeout(() => {
         setCount((c) => c + 1);
@@ -171,11 +152,11 @@ export function ShapeFind({ voice, onBack, level = 'orta' }: GameProps) {
     }
   };
 
-  if (count >= ROUNDS) return <Done text="Hepsini buldun, harikasın!" onAgain={() => { setCount(0); setRound(makeRound(level)); }} onBack={onBack} />;
+  if (count >= ROUNDS) return <Done text="Hepsini buldun, harikasın!" line="sekil-bitti" voice={voice} onAgain={() => { setCount(0); setRound(makeRound(level)); }} onBack={onBack} />;
 
   return (
     <div className="stack center">
-      <Instruction text={instr} voice={voice} />
+      <Instruction text={instr} line={instrLine} voice={voice} />
       <div className="row" style={{ justifyContent: 'center' }} aria-hidden>
         <span className="muted">Bunu ara:</span> <Shape kind={round.target.kind} color={round.target.color.hex} size={48} />
       </div>
@@ -227,13 +208,14 @@ export function Matching({ voice, onBack, level = 'orta' }: GameProps) {
       const a = opened[0];
       if (a.e === c.e) {
         playCorrect();
-        const p = randomPraise();
-        setMsg(p);
-        praise(p, voice);
+        const p = pickPraise();
+        setMsg(p.text);
+        cheer([p.id], voice);
         setCards(next.map((x) => (x.e === c.e ? { ...x, matched: true } : x)));
       } else {
         busy.current = true;
         setMsg('Bir daha dene!');
+        if (voice) say('eslestir-dene', { delay: 250 });
         setTimeout(() => {
           setCards((cs) => cs.map((x) => (x.matched ? x : { ...x, open: false })));
           busy.current = false;
@@ -243,13 +225,13 @@ export function Matching({ voice, onBack, level = 'orta' }: GameProps) {
     }
   };
 
-  if (done) return <Done text="Hepsini eşleştirdin!" onAgain={() => { setCards(deal(level)); setMsg(''); setPreview(true); }} onBack={onBack} />;
+  if (done) return <Done text="Hepsini eşleştirdin!" line="eslestir-bitti" voice={voice} onAgain={() => { setCards(deal(level)); setMsg(''); setPreview(true); }} onBack={onBack} />;
   const show = preview || peek;
   return (
     <div className="stack center">
       {preview
-        ? <Instruction key="onizleme" text="Resimlere iyi bak. Hazır olunca düğmeye bas." voice={voice} />
-        : <Instruction key="oyun" text="Aynı resimleri bul." voice={voice} />}
+        ? <Instruction key="onizleme" text="Resimlere iyi bak. Hazır olunca düğmeye bas." line="eslestir-bak" voice={voice} />
+        : <Instruction key="oyun" text="Aynı resimleri bul." line="eslestir-bul" voice={voice} />}
       <div className="memory" style={level === 'kolay' ? { gridTemplateColumns: 'repeat(2, 120px)' } : undefined}>
         {cards.map((c) => (
           <button key={c.id} className={`kid-btn ${c.open || c.matched || show ? '' : 'back'} ${c.matched ? 'matched' : ''}`} onClick={() => flip(c.id)}
@@ -286,6 +268,7 @@ export function Maze({ voice, onBack, level = 'orta' }: GameProps) {
   const [msg, setMsg] = useState('');
   const [bump, setBump] = useState(false);
   const dragging = useRef(false);
+  const lastWall = useRef(0);
   const grid = useRef<HTMLDivElement>(null);
   const won = MAZE[pos[0]][pos[1]] === 'E';
   useEffect(() => { if (won) playComplete(0); }, [won]);
@@ -298,15 +281,16 @@ export function Maze({ voice, onBack, level = 'orta' }: GameProps) {
       if (!isOpen(r, c)) {
         setBump(true);
         setMsg('Orada duvar var, başka yol dene.');
+        if (voice && Date.now() - lastWall.current > 3000) { lastWall.current = Date.now(); say('labirent-duvar'); }
         setTimeout(() => setBump(false), 400);
         return p;
       }
       setMsg('');
       setTrail((t) => new Set(t).add(`${r},${c}`));
       if (MAZE[r][c] === 'E') {
-        const pr = `${randomPraise()} Tavşan havuca ulaştı!`;
-        setMsg(pr);
-        praise(pr, voice, 450);
+        const pr = pickPraise();
+        setMsg(`${pr.text} Tavşan havuca ulaştı!`);
+        cheer([pr.id, 'labirent-bitti'], voice, 450);
       }
       return [r, c];
     });
@@ -326,7 +310,7 @@ export function Maze({ voice, onBack, level = 'orta' }: GameProps) {
 
   return (
     <div className="stack center">
-      <Instruction text="Tavşanı havuca götür. Parmağınla yolu çiz." voice={voice} />
+      <Instruction text="Tavşanı havuca götür. Parmağınla yolu çiz." line="labirent-yonerge" voice={voice} />
       <div style={{ display: 'grid', placeItems: 'center' }}>
         <div
           ref={grid}
@@ -400,7 +384,7 @@ export function Coloring({ voice, onBack }: GameProps) {
 
   return (
     <div className="stack center">
-      <Instruction text="Bir renk seç, sonra resme dokun." voice={voice} />
+      <Instruction text="Bir renk seç, sonra resme dokun." line="boya-yonerge" voice={voice} />
       <div className="palette" role="group" aria-label="Renkler">
         {PAINT.map((c) => <button key={c} style={{ background: c }} aria-pressed={c === color} aria-label={`Renk ${c}`} onClick={() => setColor(c)} />)}
       </div>
@@ -417,7 +401,7 @@ export function Coloring({ voice, onBack }: GameProps) {
       </svg>
       <p className="kid-praise" aria-live="polite">{msg}</p>
       <div className="row" style={{ justifyContent: 'center' }}>
-        <button className="btn big" disabled={filled < 2} onClick={() => { playComplete(0); const p = 'Ne güzel renkler! ' + randomPraise(); setMsg(p); praise(p, voice, 450); }}>Bitti!</button>
+        <button className="btn big" disabled={filled < 2} onClick={() => { playComplete(0); const p = pickPraise(); setMsg(`Ne güzel renkler! ${p.text}`); cheer(['boya-bitti', p.id], voice, 450); }}>Bitti!</button>
         <button className="btn secondary big" onClick={() => { setFills({}); setMsg(''); }}>Temizle</button>
         <button className="btn ghost big" onClick={onBack}>Başka etkinlik</button>
       </div>
@@ -429,6 +413,7 @@ export function Coloring({ voice, onBack }: GameProps) {
 /* Farklar büyük ve bariz: çatının rengi, hayvan, ağaçtaki elmalar */
 type DiffId = 'cati' | 'hayvan' | 'elma';
 const DIFFS: Record<Level, DiffId[]> = { kolay: ['cati', 'hayvan'], orta: ['cati', 'hayvan', 'elma'] };
+const DIFF_LINE: Record<DiffId, string> = { cati: 'fark-ipucu-cati', hayvan: 'fark-ipucu-hayvan', elma: 'fark-ipucu-agac' };
 const DIFF_ZONE: Record<DiffId, { cx: number; cy: number; r: number; hint: string }> = {
   cati: { cx: 52, cy: 58, r: 28, hint: 'İpucu: evin çatısına bak.' },
   hayvan: { cx: 106, cy: 128, r: 20, hint: 'İpucu: çimenlerdeki hayvana bak.' },
@@ -475,9 +460,9 @@ export function SpotDiff({ voice, onBack, level = 'orta' }: GameProps) {
   const hit = (id: DiffId) => {
     if (found.includes(id)) return;
     playCorrect();
-    const p = randomPraise();
-    setMsg(p);
-    praise(p, voice);
+    const p = pickPraise();
+    setMsg(p.text);
+    cheer([p.id], voice);
     setMisses(0);
     setFound((f) => [...f, id]);
   };
@@ -487,12 +472,12 @@ export function SpotDiff({ voice, onBack, level = 'orta' }: GameProps) {
     const next = diffs.find((d) => !found.includes(d));
     const t = m >= 2 && next ? DIFF_ZONE[next].hint : 'Bir daha bak!';
     setMsg(t);
-    if (voice && m >= 2) speak(t);
+    if (voice) say(m >= 2 && next ? DIFF_LINE[next] : 'fark-bak');
   };
-  if (found.length === diffs.length) return <Done text={diffs.length === 2 ? 'İki farkı da buldun!' : 'Üç farkı da buldun!'} onAgain={() => { setFound([]); setMisses(0); setMsg(''); }} onBack={onBack} />;
+  if (found.length === diffs.length) return <Done text={diffs.length === 2 ? 'İki farkı da buldun!' : 'Üç farkı da buldun!'} line={`fark-bitti-${diffs.length}`} voice={voice} onAgain={() => { setFound([]); setMisses(0); setMsg(''); }} onBack={onBack} />;
   return (
     <div className="stack center">
-      <Instruction text={`İki resim arasında ${diffs.length} fark var. İkinci resimde farka dokun.`} voice={voice} />
+      <Instruction text={`İki resim arasında ${diffs.length} fark var. İkinci resimde farka dokun.`} line={`fark-yonerge-${diffs.length}`} voice={voice} />
       <div className="diff-pair">
         <Scene variant="a" diffs={diffs} found={found} />
         <Scene variant="b" diffs={diffs} found={found} onHit={hit} onMiss={miss} />
@@ -513,8 +498,7 @@ export function Breathing({ voice, onBack, backLabel = 'Başka etkinlik' }: Game
 
   useEffect(() => {
     if (phase === 'hazir' || phase === 'bitti') return;
-    const text = phase === 'al' ? 'Burnundan yavaşça nefes al. Çiçeği kokla.' : 'Ağzından yavaşça üfle. Balonu şişir.';
-    if (voice) speak(text);
+    if (voice) say(phase === 'al' ? 'nefes-al' : 'nefes-ver');
     const t = setTimeout(() => {
       if (phase === 'al') setPhase('ver');
       else {
@@ -526,7 +510,11 @@ export function Breathing({ voice, onBack, backLabel = 'Başka etkinlik' }: Game
     return () => clearTimeout(t);
   }, [phase, cycle, voice]);
 
-  useEffect(() => { if (phase === 'bitti' && voice) speak('Balon kocaman oldu! Şimdi çok sakinsin. Aferin!'); }, [phase, voice]);
+  useEffect(() => {
+    if (!voice) return;
+    if (phase === 'bitti') say('nefes-bitti');
+    if (phase === 'hazir' && cycle === 0) say('nefes-giris', { delay: 300 });
+  }, [phase, voice]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const scale = 0.45 + (Math.min(cycle + (phase === 'ver' ? 1 : 0), CYCLES) / CYCLES) * 0.55;
   const label = { hazir: 'Ayıcık balon şişirmek istiyor. Ona yardım eder misin?', al: 'Burnundan yavaşça nefes al… 🌸 çiçeği kokla', ver: 'Ağzından yavaşça üfle… 🎈 balon büyüyor', bitti: 'Balon kocaman oldu! Şimdi çok sakinsin. Aferin!' }[phase];
@@ -552,7 +540,7 @@ export function Breathing({ voice, onBack, backLabel = 'Başka etkinlik' }: Game
       </div>
       <div className="row" style={{ justifyContent: 'center' }}>
         {phase === 'hazir' && <button className="btn big" onClick={() => setPhase('al')}>Başlayalım</button>}
-        {(phase === 'al' || phase === 'ver') && <button className="btn secondary big" onClick={() => { setPhase('hazir'); setCycle(0); window.speechSynthesis?.cancel(); }}>Dur</button>}
+        {(phase === 'al' || phase === 'ver') && <button className="btn secondary big" onClick={() => { setPhase('hazir'); setCycle(0); stopVoice(); }}>Dur</button>}
         {phase === 'bitti' && <button className="btn big" onClick={() => { setPhase('hazir'); setCycle(0); }}>Bir daha</button>}
         <button className="btn ghost big" onClick={onBack}>{backLabel}</button>
       </div>

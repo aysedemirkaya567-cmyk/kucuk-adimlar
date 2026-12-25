@@ -44,3 +44,16 @@ src/
 - Veriler yalnızca tarayıcıda (localStorage) tutulur. Aynı tarayıcıda iki sekmede Öğretmen ve Veli açılırsa marka/notlar anında senkronlanır.
 - Ses kaydı MediaRecorder ile yapılır; mikrofon yoksa/izin verilmezse simüle edilir. Otomatik yazıya dökme Chrome/Edge'de Web Speech API (tr-TR) ile çalışır — bu tarayıcılar sesi tanıma için sağlayıcı sunucusuna gönderebilir (Ayarlar'dan kapatılabilir).
 - Mikrofon yalnızca `localhost` veya HTTPS üzerinde çalışır.
+
+## 🎙️ Kendi sesinizle yönergeler
+
+Çocuk Modu bilgisayar sesi kullanmaz; yönergeleri ve övgüleri yetişkinin kendi sesiyle çalar.
+
+- Kaydedilecek 37 cümle ve kayıt önerileri: [SES-KAYIT-METNI.md](SES-KAYIT-METNI.md)
+- **Tarayıcıda tek tek:** ⚙️ Ayarlar → 🎙️ Sesim (kayıtlar yalnızca o tarayıcıda saklanır).
+- **Siteyle birlikte, herkes için:** kayıtlar `public/ses/<id>.mp3` olarak eklenir:
+
+```bash
+python3 scripts/sesleri-ekle.py tek uzun-kayit.m4a      # tek uzun kayıt, sessizliklerden bölünür
+python3 scripts/sesleri-ekle.py klasor kayitlar/        # 1.m4a, 2.m4a ... ayrı dosyalar
+```

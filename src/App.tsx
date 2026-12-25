@@ -7,6 +7,8 @@ import { ParentPage } from './pages/parent/ParentPage';
 import { ChildMode } from './pages/child/ChildMode';
 import { AboutAdhd, Home, Resources, Roadmap, TeacherGuide } from './pages/InfoPages';
 import { ParentGuide } from './pages/ParentGuide';
+import { VoicePage } from './pages/VoicePage';
+import { setTtsFallback } from './voicePlayer';
 import { TEXT } from './data/content';
 
 const NAV = [
@@ -32,6 +34,7 @@ function SettingsDialog({ onClose }: { onClose: () => void }) {
           <input type="checkbox" checked={s.autoTranscribe} onChange={(e) => actions.setSettings({ autoTranscribe: e.target.checked })} />
           <span>Sesli notları otomatik yazıya dök <span className="small muted">(Chrome/Edge’de ses, tanıma için tarayıcı sağlayıcısına gönderilebilir)</span></span>
         </label>
+        <a className="btn secondary" href="#/sesim" onClick={onClose} style={{ alignSelf: 'flex-start' }}>🎙️ Sesim: yönergeleri kendi sesinizle kaydedin</a>
         <div className="field">
           <label htmlFor="pin">Yetişkin PIN’ini değiştir (4 rakam)</label>
           <div className="row" style={{ flexWrap: 'nowrap' }}>
@@ -63,6 +66,7 @@ export default function App() {
     document.documentElement.classList.toggle('large-text', state.settings.largeText);
   }, [state.settings.reduceMotion, state.settings.largeText]);
   useEffect(() => setMenuOpen(false), [section]);
+  useEffect(() => { setTtsFallback(state.settings.ttsFallback ?? false); }, [state.settings.ttsFallback]);
 
   const openChildMode = () => {
     try { sessionStorage.setItem('ka-return', section === 'veli' ? '/veli' : section === 'ogretmen' ? '/ogretmen' : `/${section ?? ''}`); } catch { /* depolama yok */ }
@@ -81,6 +85,7 @@ export default function App() {
     case 'dehb-nedir': page = <AboutAdhd />; break;
     case 'ogretmen-rehberi': page = <TeacherGuide />; break;
     case 'veli-rehberi': page = <ParentGuide />; break;
+    case 'sesim': page = <VoicePage />; break;
     case 'kaynaklar': page = <Resources />; break;
     case 'yol-haritasi': page = <Roadmap />; break;
     default: page = <Home onChildMode={openChildMode} />;
