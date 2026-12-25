@@ -49,20 +49,20 @@ Sitede ⚙️ Ayarlar → **🎙️ Sesim** sayfasını açın. Her cümlenin ya
 16. Hepsini buldun, harikasın!
 38. Kırmızı daireyi bul.
 39. Kırmızı kareyi bul.
-40. Kırmızı üçgeni bul.  ⬅ _henüz kaydedilmedi_
-41. Kırmızı yıldızı bul.  ⬅ _henüz kaydedilmedi_
+40. Kırmızı üçgeni bul.
+41. Kırmızı yıldızı bul.
 42. Mavi daireyi bul.
 43. Mavi kareyi bul.
-44. Mavi üçgeni bul.  ⬅ _henüz kaydedilmedi_
-45. Mavi yıldızı bul.  ⬅ _henüz kaydedilmedi_
-46. Sarı daireyi bul.  ⬅ _henüz kaydedilmedi_
-47. Sarı kareyi bul.  ⬅ _henüz kaydedilmedi_
-48. Sarı üçgeni bul.  ⬅ _henüz kaydedilmedi_
-49. Sarı yıldızı bul.  ⬅ _henüz kaydedilmedi_
+44. Mavi üçgeni bul.
+45. Mavi yıldızı bul.
+46. Sarı daireyi bul.
+47. Sarı kareyi bul.
+48. Sarı üçgeni bul.
+49. Sarı yıldızı bul.
 50. Yeşil daireyi bul.
 51. Yeşil kareyi bul.
-52. Yeşil üçgeni bul.  ⬅ _henüz kaydedilmedi_
-53. Yeşil yıldızı bul.  ⬅ _henüz kaydedilmedi_
+52. Yeşil üçgeni bul.
+53. Yeşil yıldızı bul.
 
 ### 🃏 Eşleştir
 

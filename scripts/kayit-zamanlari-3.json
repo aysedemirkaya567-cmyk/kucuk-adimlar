@@ -1,0 +1,62 @@
+[
+ {
+  "id": "bul-kirmizi-ucgen",
+  "s": 0.0,
+  "e": 2.26,
+  "metin": "Kırmızı üçgeni bul."
+ },
+ {
+  "id": "bul-kirmizi-yildiz",
+  "s": 2.65,
+  "e": 4.74,
+  "metin": "Kırmızı yıldızı bul."
+ },
+ {
+  "id": "bul-mavi-ucgen",
+  "s": 5.23,
+  "e": 6.86,
+  "metin": "Mavi üçgeni bul."
+ },
+ {
+  "id": "bul-mavi-yildiz",
+  "s": 7.21,
+  "e": 9.0,
+  "metin": "Mavi yıldızı bul."
+ },
+ {
+  "id": "bul-sari-daire",
+  "s": 9.47,
+  "e": 10.98,
+  "metin": "Sarı daireyi bul."
+ },
+ {
+  "id": "bul-sari-kare",
+  "s": 11.19,
+  "e": 12.84,
+  "metin": "Sarı kareyi bul."
+ },
+ {
+  "id": "bul-sari-ucgen",
+  "s": 13.31,
+  "e": 14.84,
+  "metin": "Sarı üçgeni bul."
+ },
+ {
+  "id": "bul-sari-yildiz",
+  "s": 15.29,
+  "e": 16.81,
+  "metin": "Sarı yıldızı bul."
+ },
+ {
+  "id": "bul-yesil-ucgen",
+  "s": 17.35,
+  "e": 18.92,
+  "metin": "Yeşil üçgeni bul."
+ },
+ {
+  "id": "bul-yesil-yildiz",
+  "s": 19.21,
+  "e": 20.9,
+  "metin": "Yeşil yıldızı bul."
+ }
+]
